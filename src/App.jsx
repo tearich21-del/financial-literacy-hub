@@ -185,6 +185,125 @@ const INVESTMENT_TYPES = {
   "Mutual Funds": { averageReturn: 0.07, risk: "Medium", liquidity: "Medium" }
 };
 
+const REGISTERED_ACCOUNTS = {
+  "TFSA": {
+    fullName: "Tax-Free Savings Account",
+    emoji: "🟢",
+    bestFor: "Any goal (phone, car, emergency, retirement)",
+    taxRule: "Money grows 100% tax-free—and you pay $0 tax when you take it out!",
+    tabLink: "budget",
+    tabLabel: "Flexible for Your Budget"
+  },
+  "FHSA": {
+    fullName: "First Home Savings Account",
+    emoji: "🏠",
+    bestFor: "Saving for your very first home",
+    taxRule: "Contributions can lower your income tax AND withdrawals for a first home are tax-free.",
+    tabLink: "housing",
+    tabLabel: "Connected to Housing Tab"
+  },
+  "RRSP": {
+    fullName: "Registered Retirement Savings Plan",
+    emoji: "🏖️",
+    bestFor: "Long-term retirement savings",
+    taxRule: "Lowers your taxable income today; you pay tax later when you withdraw in retirement.",
+    tabLink: "career",
+    tabLabel: "Reduces Tax on Career Income"
+  },
+  "RESP": {
+    fullName: "Registered Education Savings Plan",
+    emoji: "🎓",
+    bestFor: "College, university, or trades school",
+    taxRule: "The Canadian government can add matching grant money (CESG) to help your savings grow!",
+    tabLink: "education",
+    tabLabel: "Connected to Education Tab"
+  },
+  "Non-Registered": {
+    fullName: "Regular (Taxable) Account",
+    emoji: "💼",
+    bestFor: "Extra investing after registered room is full",
+    taxRule: "No yearly contribution limits, but investment gains are taxed.",
+    tabLink: "budget",
+    tabLabel: "No Contribution Cap"
+  }
+};
+
+const CONTRIBUTION_SCHEDULES = {
+  "Weekly": { periodsPerYear: 52, label: "per week" },
+  "Bi-Weekly": { periodsPerYear: 26, label: "every 2 weeks" },
+  "Monthly": { periodsPerYear: 12, label: "per month" },
+  "Yearly": { periodsPerYear: 1, label: "per year" }
+};
+
+const INVESTOR_PROFILES = {
+  cautious: {
+    id: 'cautious',
+    emoji: '🛡️',
+    title: 'Cautious Saver',
+    badge: 'Low Risk • Steady',
+    color: 'from-emerald-50 to-teal-50 border-emerald-300',
+    activeRing: 'ring-4 ring-emerald-400',
+    recommendedInvestment: 'Bonds',
+    recommendedMonthly: 150,
+    summary: 'You like safety, predictability, and keeping your money protected from sudden drops.',
+    selTip: 'Playing it safe is smart when you want peace of mind! Just remember to watch out for inflation over very long timelines.'
+  },
+  balanced: {
+    id: 'balanced',
+    emoji: '⚖️',
+    title: 'Balanced Builder',
+    badge: 'Medium Risk • Mix',
+    color: 'from-indigo-50 to-violet-50 border-indigo-300',
+    activeRing: 'ring-4 ring-indigo-400',
+    recommendedInvestment: 'Mutual Funds',
+    recommendedMonthly: 250,
+    summary: 'You like a healthy mix of growth and safety so your money grows steadily without huge stress.',
+    selTip: 'Balance is a superpower—you can adjust your mix as your goals and confidence grow!'
+  },
+  bold: {
+    id: 'bold',
+    emoji: '🚀',
+    title: 'Bold Investor',
+    badge: 'High Risk • Growth',
+    color: 'from-orange-50 to-amber-50 border-orange-300',
+    activeRing: 'ring-4 ring-orange-400',
+    recommendedInvestment: 'Stocks',
+    recommendedMonthly: 400,
+    summary: 'You are comfortable with ups and downs because you are focused on long-term growth.',
+    selTip: 'Long-term thinking takes patience! Stay calm when markets dip and avoid chasing hype from friends or social media.'
+  }
+};
+
+const PROFILE_QUESTIONS = [
+  {
+    id: 'q1',
+    text: '1. If you got $100 for your birthday, what would you do first?',
+    options: [
+      { score: 1, label: 'Put most of it safely in a savings jar or bank account' },
+      { score: 2, label: 'Save half and spend/invest the other half' },
+      { score: 3, label: 'Invest most of it to try to grow it bigger over time' },
+    ]
+  },
+  {
+    id: 'q2',
+    text: '2. If your investment dropped by 10% in one month, how would you react?',
+    options: [
+      { score: 1, label: 'Sell right away so I do not lose any more' },
+      { score: 2, label: 'Wait calmly and check back in a few months' },
+      { score: 3, label: 'See it as a chance to invest more while prices are lower' },
+    ]
+  },
+  {
+    id: 'q3',
+    text: '3. When will you need most of the money you are saving?',
+    options: [
+      { score: 1, label: 'Soon (within 1–3 years)' },
+      { score: 2, label: 'Medium term (4–8 years)' },
+      { score: 3, label: 'Long term (10+ years)' },
+    ]
+  }
+];
+
 const EDUCATION_PATHWAYS_DATA = {
   "University": {
     "Undergraduate Degrees": {
@@ -310,6 +429,128 @@ const calculateLandTransferTax = (propertyValue, city) => {
   else tax = (55000 * 0.005) + (195000 * 0.01) + (150000 * 0.015) + (1600000 * 0.02) + ((propertyValue - 2000000) * 0.025);
   if (city === "Toronto") tax *= 2;
   return tax;
+};
+
+// ==========================================
+// VISUAL CHART COMPONENTS (Zero-Dependency)
+// ==========================================
+
+const BarComparisonChart = ({ title, subtitle, items, currency = 'CAD' }) => {
+  const maxVal = Math.max(1, ...items.map((i) => i.value));
+  return (
+    <div className="bg-white rounded-2xl border-2 border-indigo-100 p-4 sm:p-5 shadow-sm mt-5">
+      <h4 className="font-extrabold text-indigo-950 text-base">{title}</h4>
+      {subtitle && <p className="text-xs text-gray-500 mb-3">{subtitle}</p>}
+      <div className="space-y-3 mt-3">
+        {items.map((item) => {
+          const pct = Math.max(2, Math.min(100, (item.value / maxVal) * 100));
+          return (
+            <div key={item.label}>
+              <div className="flex justify-between text-xs font-bold text-gray-700 mb-1">
+                <span className="truncate pr-2">{item.label}</span>
+                <span className="shrink-0 text-gray-900">{formatCurrency(item.value, currency)}</span>
+              </div>
+              <div className="w-full h-5 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${item.color || 'bg-indigo-500'}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const InvestmentGrowthChart = ({ series }) => {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const width = 620;
+  const height = 240;
+  const padL = 56;
+  const padR = 18;
+  const padT = 18;
+  const padB = 34;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const maxY = Math.max(1000, ...series.map((d) => d.total)) * 1.08;
+  const maxYear = Math.max(1, series.length - 1);
+
+  const xPos = (yr) => padL + (yr / maxYear) * plotW;
+  const yPos = (val) => padT + plotH - (val / maxY) * plotH;
+
+  const totalLine = series.map((d) => `${xPos(d.year)},${yPos(d.total)}`).join(' ');
+  const contribLine = series.map((d) => `${xPos(d.year)},${yPos(d.contributed)}`).join(' ');
+
+  const totalArea = `${padL},${padT + plotH} ${totalLine} ${xPos(maxYear)},${padT + plotH}`;
+  const contribArea = `${padL},${padT + plotH} ${contribLine} ${xPos(maxYear)},${padT + plotH}`;
+
+  const activePoint = hoveredIdx !== null ? series[hoveredIdx] : series[series.length - 1];
+
+  return (
+    <div className="bg-white rounded-2xl border-2 border-orange-200 p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h4 className="font-extrabold text-orange-950 text-base">📊 Projected Growth Over Time</h4>
+          <p className="text-xs text-gray-500">Hover or tap any dot to inspect that year!</p>
+        </div>
+        <div className="flex items-center gap-3 text-xs font-bold">
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> Your Contributions</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> Total Value (with Growth)</span>
+        </div>
+      </div>
+
+      <div className="bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-2 mb-3 flex flex-wrap justify-between gap-2 text-xs font-bold text-orange-950">
+        <span>Year {activePoint.year}</span>
+        <span>Put In: <strong className="text-indigo-700">{formatCurrency(activePoint.contributed)}</strong></span>
+        <span>Growth Earned: <strong className="text-emerald-700">{formatCurrency(activePoint.total - activePoint.contributed)}</strong></span>
+        <span>Total: <strong className="text-orange-700">{formatCurrency(activePoint.total)}</strong></span>
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[320px] h-auto">
+          {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+            const val = maxY * t;
+            const y = yPos(val);
+            return (
+              <g key={t}>
+                <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#E2E8F0" strokeDasharray="4 4" />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#64748B" fontWeight="600">
+                  {val >= 1000 ? `$${Math.round(val / 1000)}k` : `$${Math.round(val)}`}
+                </text>
+              </g>
+            );
+          })}
+
+          <polygon points={totalArea} fill="#F97316" fillOpacity="0.18" />
+          <polygon points={contribArea} fill="#6366F1" fillOpacity="0.22" />
+          <polyline points={totalLine} fill="none" stroke="#EA580C" strokeWidth="3" strokeLinejoin="round" />
+          <polyline points={contribLine} fill="none" stroke="#4F46E5" strokeWidth="2.5" strokeLinejoin="round" />
+
+          {series.map((d, idx) => (
+            <circle
+              key={d.year}
+              cx={xPos(d.year)}
+              cy={yPos(d.total)}
+              r={hoveredIdx === idx ? 6 : 3.5}
+              fill="#EA580C"
+              stroke="#FFF"
+              strokeWidth="1.5"
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onMouseLeave={() => setHoveredIdx(null)}
+              onClick={() => setHoveredIdx(idx)}
+            />
+          ))}
+
+          <text x={padL} y={height - 10} fontSize="10" fill="#64748B" fontWeight="700">Year 0</text>
+          <text x={width - padR} y={height - 10} textAnchor="end" fontSize="10" fill="#64748B" fontWeight="700">Year {maxYear}</text>
+        </svg>
+      </div>
+    </div>
+  );
 };
 
 // ==========================================
@@ -520,9 +761,14 @@ const TabButton = ({ label, emoji, onClick, active }) => (
 // ==========================================
 
 export default function App() {
-  const [selectedTab, setSelectedTab] = useState('education');
+  const [selectedTab, setSelectedTab] = useState('profile');
   const [fxRatesFromCad, setFxRatesFromCad] = useState(FALLBACK_FX_FROM_CAD);
   const [fxStatus, setFxStatus] = useState('offline');
+
+  // Money Personality / Investor Profile State
+  const [surveyAnswers, setSurveyAnswers] = useState({ q1: 2, q2: 2, q3: 2 });
+  const [selectedProfileId, setSelectedProfileId] = useState('balanced');
+  const [profileAppliedBanner, setProfileAppliedBanner] = useState(false);
 
   // Shared City / Tax State
   const allCities = useMemo(() => Object.keys(HOME_MARKET_DATA).sort(), []);
@@ -565,13 +811,40 @@ export default function App() {
   const [numPeople, setNumPeople] = useState(1);
   const [vacationDiscretionaryForeign, setVacationDiscretionaryForeign] = useState(500);
 
-  // Investment & Savings State
+  // Investment, Registered Accounts & Savings State
+  const [selectedRegisteredAccount, setSelectedRegisteredAccount] = useState("TFSA");
+  const [contributionSchedule, setContributionSchedule] = useState("Monthly");
   const [initialInvestment, setInitialInvestment] = useState(1000);
-  const [monthlyContribution, setMonthlyContribution] = useState(250);
+  const [contributionAmount, setContributionAmount] = useState(250);
   const [investmentPeriod, setInvestmentPeriod] = useState(10);
-  const [investmentType, setInvestmentType] = useState("Stocks");
+  const [investmentType, setInvestmentType] = useState("Mutual Funds");
   const [goalAmount, setGoalAmount] = useState(5000);
   const [currentSavings, setCurrentSavings] = useState(1000);
+
+  const activeProfile = INVESTOR_PROFILES[selectedProfileId] || INVESTOR_PROFILES.balanced;
+  const activeAccount = REGISTERED_ACCOUNTS[selectedRegisteredAccount] || REGISTERED_ACCOUNTS.TFSA;
+  const scheduleInfo = CONTRIBUTION_SCHEDULES[contributionSchedule] || CONTRIBUTION_SCHEDULES.Monthly;
+
+  const annualContribution = contributionAmount * scheduleInfo.periodsPerYear;
+  const monthlyContribution = annualContribution / 12;
+
+  const handleSurveyAnswer = (questionId, score) => {
+    const next = { ...surveyAnswers, [questionId]: score };
+    setSurveyAnswers(next);
+    const total = next.q1 + next.q2 + next.q3;
+    const matched = total <= 4 ? 'cautious' : total <= 7 ? 'balanced' : 'bold';
+    setSelectedProfileId(matched);
+    setProfileAppliedBanner(false);
+  };
+
+  const applyProfileToPlan = (profileId = selectedProfileId) => {
+    const p = INVESTOR_PROFILES[profileId] || INVESTOR_PROFILES.balanced;
+    setSelectedProfileId(profileId);
+    setInvestmentType(p.recommendedInvestment);
+    setContributionSchedule("Monthly");
+    setContributionAmount(p.recommendedMonthly);
+    setProfileAppliedBanner(true);
+  };
 
   useEffect(() => {
     fetch('/api/live-data')
@@ -616,6 +889,8 @@ export default function App() {
   }, [selectedEducationPathway, selectedUndergraduateProgram, isPursuingPostgraduate, selectedPostgraduateProgram, selectedEducationProgram, selectedLivingArrangement, currentCityData]);
 
   const careerObj = CAREER_DATA[careerChoice] || { medianSalary: 60000, education: 'N/A', outlook: 'N/A', description: '' };
+  const comp1Obj = CAREER_DATA[comparisonCareer1] || { medianSalary: 60000 };
+  const comp2Obj = CAREER_DATA[comparisonCareer2] || { medianSalary: 60000 };
   const monthlyIncomeAfterTax = calculateMonthlyIncomeAfterTax(careerObj.medianSalary, cityChoice);
 
   const vehicle = VEHICLE_DATA[vehicleType];
@@ -652,14 +927,20 @@ export default function App() {
   const totalVacationCad = vacBaseCad + discretionaryCad;
   const monthlyVacationSavingsCad = intendToTakeVacation ? totalVacationCad / 12 : 0;
 
-  const invFutureValue = useMemo(() => {
-    let val = initialInvestment;
+  const investmentSeries = useMemo(() => {
     const rate = INVESTMENT_TYPES[investmentType].averageReturn;
-    for (let i = 1; i <= investmentPeriod; i++) {
-      val = (val + monthlyContribution * 12) * (1 + rate);
+    const rows = [{ year: 0, contributed: initialInvestment, total: initialInvestment }];
+    let total = initialInvestment;
+    let contributed = initialInvestment;
+    for (let yr = 1; yr <= investmentPeriod; yr++) {
+      contributed += annualContribution;
+      total = (total + annualContribution) * (1 + rate);
+      rows.push({ year: yr, contributed, total });
     }
-    return val;
-  }, [initialInvestment, monthlyContribution, investmentPeriod, investmentType]);
+    return rows;
+  }, [initialInvestment, annualContribution, investmentPeriod, investmentType]);
+
+  const invFutureValue = investmentSeries[investmentSeries.length - 1]?.total || initialInvestment;
 
   const foodExpense = currentCityData.groceries;
   const entertainmentExpense = Math.round(currentCityData.miscellaneous * 0.4 * 100) / 100;
@@ -706,6 +987,7 @@ export default function App() {
         <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-5 sm:p-8 border border-white/60">
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2 mb-6 print:hidden">
+            <TabButton emoji="🧭" label="My Profile" onClick={() => setSelectedTab('profile')} active={selectedTab === 'profile'} />
             <TabButton emoji="🎓" label="Education" onClick={() => setSelectedTab('education')} active={selectedTab === 'education'} />
             <TabButton emoji="💼" label="Career" onClick={() => setSelectedTab('career')} active={selectedTab === 'career'} />
             <TabButton emoji="🏠" label="Housing" onClick={() => setSelectedTab('housing')} active={selectedTab === 'housing'} />
@@ -722,6 +1004,104 @@ export default function App() {
             </button>
           </div>
 
+          {/* PROFILE / PERSONALITY SURVEY TAB */}
+          {selectedTab === 'profile' && (
+            <>
+              <CoachCard
+                characterId="zuri"
+                name="Zuri"
+                selSkill="Self-Awareness & Sense of Identity"
+                accentClass="bg-gradient-to-r from-amber-50 to-indigo-50 border-amber-200"
+                message={activeProfile.selTip}
+                criticalQuestion="There is no 'wrong' money personality! Knowing how you react to risk helps you make calm choices instead of following what everyone else is doing."
+                reflectionHint="Answer the 3 quick questions below—or click ANY of the 3 profile cards directly to disagree and test a different style!"
+              />
+
+              <div className="grid lg:grid-cols-2 gap-6 mb-6">
+                <div className="bg-slate-50 p-5 rounded-2xl border-2 border-indigo-100 space-y-4">
+                  <h2 className="text-2xl font-extrabold text-indigo-900">🧭 Money Personality Quiz</h2>
+                  {PROFILE_QUESTIONS.map((q) => (
+                    <div key={q.id} className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                      <p className="font-bold text-sm text-gray-800 mb-2.5">{q.text}</p>
+                      <div className="space-y-2">
+                        {q.options.map((opt) => (
+                          <label
+                            key={opt.score}
+                            className={`flex items-start gap-2.5 p-2.5 rounded-lg border text-sm cursor-pointer transition ${
+                              surveyAnswers[q.id] === opt.score
+                                ? 'bg-indigo-50 border-indigo-400 font-semibold text-indigo-900'
+                                : 'border-gray-200 hover:bg-gray-50'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name={q.id}
+                              checked={surveyAnswers[q.id] === opt.score}
+                              onChange={() => handleSurveyAnswer(q.id, opt.score)}
+                              className="mt-0.5"
+                            />
+                            <span>{opt.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-xl font-extrabold text-indigo-900">Pick or Confirm Your Investor Profile</h3>
+                  <div className="grid gap-3">
+                    {Object.values(INVESTOR_PROFILES).map((p) => {
+                      const isSelected = selectedProfileId === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => { setSelectedProfileId(p.id); setProfileAppliedBanner(false); }}
+                          className={`text-left p-4 rounded-2xl border-2 bg-gradient-to-r transition ${p.color} ${isSelected ? p.activeRing + ' shadow-lg' : 'opacity-85 hover:opacity-100'}`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-lg font-black text-gray-900">{p.emoji} {p.title}</span>
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-gray-800 border border-black/10">
+                              {p.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-700 mb-2">{p.summary}</p>
+                          <div className="text-xs font-bold text-indigo-900">
+                            Matches: {p.recommendedInvestment} • Suggested Target: {formatCurrency(p.recommendedMonthly)}/mo
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => applyProfileToPlan(selectedProfileId)}
+                      className="flex-1 py-3 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-md transition"
+                    >
+                      ✨ Apply "{activeProfile.title}" to My Plan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTab('education')}
+                      className="py-3 px-5 rounded-2xl font-bold text-sm bg-indigo-100 text-indigo-900 hover:bg-indigo-200 transition"
+                    >
+                      Next: Education →
+                    </button>
+                  </div>
+
+                  {profileAppliedBanner && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-sm font-bold">
+                      ✅ Applied! Your Investing tab is now set to <strong>{activeProfile.recommendedInvestment}</strong> with a <strong>{formatCurrency(activeProfile.recommendedMonthly)}/mo</strong> contribution synced to your Budget.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
           {/* EDUCATION TAB */}
           {selectedTab === 'education' && (
             <>
@@ -730,9 +1110,9 @@ export default function App() {
                 name="Nova"
                 selSkill="Self-Awareness & Sense of Identity"
                 accentClass="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200"
-                message="Your path doesn't have to look like anyone else's! College diplomas, skilled trades apprenticeships, and university degrees can all lead to awesome careers. Exploring your options right now gives you real power over your future."
+                message="Your path doesn't have to look like anyone else's! College diplomas, skilled trades apprenticeships, and university degrees can all lead to awesome careers."
                 criticalQuestion={`Right now your path takes ${eduSummary.years} years and costs ${formatCurrency(eduSummary.grandTotal)}. How would living at home vs. in residence change how quickly you start debt-free?`}
-                reflectionHint="Try switching the 'Living Arrangement' dropdown! Notice how housing and food can easily double the cost of a program—sometimes staying closer to home saves tens of thousands of dollars."
+                reflectionHint="Switch the 'Living Arrangement' dropdown and watch the cost bar chart below update live!"
               />
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-indigo-100">
@@ -773,6 +1153,15 @@ export default function App() {
                   <p className="text-2xl font-black text-indigo-900 pt-3 border-t-2 border-indigo-200">Total Cost: {formatCurrency(eduSummary.grandTotal)}</p>
                 </div>
               </div>
+              <BarComparisonChart
+                title="📊 Education Cost Breakdown"
+                subtitle="Compare tuition against books and living expenses."
+                items={[
+                  { label: "Tuition Total", value: eduSummary.tuition, color: "bg-indigo-500" },
+                  { label: "Books & Incidental Fees", value: eduSummary.booksFees, color: "bg-cyan-500" },
+                  { label: `Living Costs (${selectedLivingArrangement})`, value: eduSummary.totalLiving, color: "bg-violet-500" }
+                ]}
+              />
             </>
           )}
 
@@ -784,9 +1173,9 @@ export default function App() {
                 name="Nova"
                 selSkill="Positive Motivation & Perseverance"
                 accentClass="bg-gradient-to-r from-violet-50 to-fuchsia-50 border-violet-200"
-                message="You are allowed to dream big AND be realistic with numbers! Taxes take a slice of every paycheck—knowing your *take-home* pay (not just the sticker salary) helps you plan with confidence instead of surprises."
+                message="You are allowed to dream big AND be realistic with numbers! Taxes take a slice of every paycheck—knowing your take-home pay helps you plan with confidence."
                 criticalQuestion={`You chose ${careerChoice} in ${cityChoice} (${(appliedTaxRate * 100).toFixed(1)}% tax). Would you rather earn more in a high-cost city, or earn slightly less where rent is way cheaper?`}
-                reflectionHint="Compare Toronto or Vancouver with Charlottetown, Winnipeg, or Edmonton using the City dropdown—sometimes a smaller salary actually leaves more money in your pocket!"
+                reflectionHint="Use the chart below to compare your chosen career's annual income side by side with two other careers!"
               />
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-violet-100">
@@ -807,6 +1196,15 @@ export default function App() {
                   <p className="pt-2 text-gray-700">{careerObj.description}</p>
                 </div>
               </div>
+              <BarComparisonChart
+                title="📊 Annual Career Income Comparison"
+                subtitle="Compare gross annual median salary across your three selected careers."
+                items={[
+                  { label: `⭐ ${careerChoice} (Chosen)`, value: careerObj.medianSalary, color: "bg-violet-600" },
+                  { label: comparisonCareer1, value: comp1Obj.medianSalary, color: "bg-indigo-400" },
+                  { label: comparisonCareer2, value: comp2Obj.medianSalary, color: "bg-fuchsia-400" }
+                ]}
+              />
             </>
           )}
 
@@ -818,9 +1216,9 @@ export default function App() {
                 name="Finn"
                 selSkill="Stress Management & Coping"
                 accentClass="bg-gradient-to-r from-teal-50 to-emerald-50 border-teal-200"
-                message="Housing is usually the biggest bill you'll ever pay—so feeling a little shocked by the numbers is totally normal! Take a deep breath and test both options: renting isn't 'throwing money away' if it keeps your stress low and lets you save."
+                message="Housing is usually the biggest bill you'll ever pay—so feeling a little shocked by the numbers is totally normal! Take a deep breath and compare renting vs. buying."
                 criticalQuestion={`Right now housing is ${formatCurrency(activeHousingCost)}/month (${Math.round((activeHousingCost / Math.max(1, monthlyIncomeAfterTax)) * 100)}% of your take-home pay). Experts suggest aiming near 30%—how close are you?`}
-                reflectionHint="If you're over 30%, try choosing fewer bedrooms, switching to Rent, or exploring a more affordable city. Notice how one-time closing costs also add up when buying!"
+                reflectionHint="Check the Rent vs. Buy chart below to see the monthly difference in your chosen city."
               />
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-teal-100">
@@ -859,6 +1257,15 @@ export default function App() {
                   <p className="text-xl font-black text-teal-900 pt-3 border-t-2 border-teal-200">Monthly Housing: {formatCurrency(activeHousingCost)}</p>
                 </div>
               </div>
+              <BarComparisonChart
+                title={`📊 Rent vs. Buy Monthly Cost (${cityChoice})`}
+                subtitle="Compares monthly rent + utilities vs. owning + utilities."
+                items={[
+                  { label: `Rent (${selectedNumBedrooms} BR + Utilities)`, value: totalRentMonthly, color: "bg-teal-500" },
+                  { label: `Buy ${housingType} (${selectedNumBedrooms} BR + Utilities)`, value: totalBuyMonthly, color: "bg-emerald-600" },
+                  { label: "30% Recommended Income Guideline", value: monthlyIncomeAfterTax * 0.3, color: "bg-amber-400" }
+                ]}
+              />
             </>
           )}
 
@@ -870,9 +1277,9 @@ export default function App() {
                 name="Pixel"
                 selSkill="Critical & Creative Thinking"
                 accentClass="bg-gradient-to-r from-purple-50 to-cyan-50 border-purple-200"
-                message="Cars are cool—but the sticker price is just Level 1! Insurance, gas, maintenance, and depreciation (losing value over time) are the sneaky boss battles most people forget about."
-                criticalQuestion={`Choosing ${transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'} costs ${formatCurrency(activeTransportationCost)}/month. What awesome goal could you fund if you saved the difference between a luxury car and transit?`}
-                reflectionHint="Switch between 'Personal Vehicle' and 'Public Transit' and multiply the monthly difference by 12 months—that's a huge chunk of a vacation, emergency fund, or investment!"
+                message="Cars are cool—but the sticker price is just Level 1! Insurance, gas, maintenance, and depreciation are the sneaky boss battles most people forget about."
+                criticalQuestion={`Choosing ${transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'} costs ${formatCurrency(activeTransportationCost)}/month. What goal could you fund if you saved the difference?`}
+                reflectionHint="Compare the monthly bars below between owning your chosen vehicle and riding public transit."
               />
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-purple-100">
@@ -902,6 +1309,14 @@ export default function App() {
                   <p className="text-xl font-black text-purple-900 pt-3 border-t-2 border-purple-200">Monthly Transport: {formatCurrency(activeTransportationCost)}</p>
                 </div>
               </div>
+              <BarComparisonChart
+                title="📊 Monthly Transport Cost Comparison"
+                subtitle="See how much a personal vehicle costs compared to public transit in your city."
+                items={[
+                  { label: "Personal Vehicle (Loan + Fuel + Care)", value: monthlyVehicleTotal, color: "bg-purple-600" },
+                  { label: `Public Transit Pass (${cityChoice})`, value: currentCityData.transportation, color: "bg-cyan-500" }
+                ]}
+              />
             </>
           )}
 
@@ -913,9 +1328,9 @@ export default function App() {
                 name="Pixel"
                 selSkill="Critical & Creative Thinking"
                 accentClass="bg-gradient-to-r from-fuchsia-50 to-indigo-50 border-fuchsia-200"
-                message="Rest and adventure matter! Planning ahead—and understanding currency exchange rates—lets you enjoy your trip without coming home stressed about credit card bills."
+                message="Rest and adventure matter! Planning ahead—and understanding currency exchange rates—lets you enjoy your trip without coming home stressed about bills."
                 criticalQuestion={`1 CAD gets you ${cadToDestRate.toFixed(4)} ${destCurrency} in ${selectedVacationRegion}. Does spending in a foreign currency make it harder to notice how fast money is going?`}
-                reflectionHint="Toggle 'Yes' to see how dividing your dream trip into 12 monthly savings bites makes big goals feel way more doable—or notice if it pushes your budget into a deficit!"
+                reflectionHint="Check the bar chart below to compare your chosen trip against other popular regions for the same trip length and group size!"
               />
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-fuchsia-100">
@@ -949,10 +1364,23 @@ export default function App() {
                   </p>
                 </div>
               </div>
+              <BarComparisonChart
+                title="📊 Vacation Region Cost Comparison (Base Trip)"
+                subtitle={`Estimated base cost for ${numPeople} traveler(s) for ${durationDays} day(s) in CAD.`}
+                items={["Ontario", "United States", "Caribbean Countries", "Europe", "Asia"].map((reg) => {
+                  const r = VACATION_COSTS_BY_REGION[reg];
+                  const base = (r.transportation + r.accommodation + r.foodDining + r.activitiesEntertainment + r.travelNecessities) * numPeople * numWeeks;
+                  return {
+                    label: reg === selectedVacationRegion ? `⭐ ${reg} (Selected)` : reg,
+                    value: base,
+                    color: reg === selectedVacationRegion ? "bg-fuchsia-600" : "bg-indigo-300"
+                  };
+                })}
+              />
             </>
           )}
 
-          {/* INVESTMENT & SAVINGS TAB */}
+          {/* INVESTMENT, REGISTERED ACCOUNTS & GROWTH GRAPH TAB */}
           {selectedTab === 'investment' && (
             <>
               <CoachCard
@@ -960,28 +1388,104 @@ export default function App() {
                 name="Zuri"
                 selSkill="Positive Motivation & Perseverance"
                 accentClass="bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200"
-                message="Time is the biggest superpower you have at 13! When you invest regularly and stay patient, compound growth turns even small monthly amounts into something huge."
-                criticalQuestion={`Contributing ${formatCurrency(monthlyContribution)}/month grows to ${formatCurrency(invFutureValue)} in ${investmentPeriod} years. How does staying consistent—even when friends spend everything right away—protect your future freedom?`}
-                reflectionHint="Try increasing the 'Investment Horizon (Years)' slider by just 5 or 10 years—watch how the final amount jumps dramatically thanks to compounding!"
+                message={`Your active profile is ${activeProfile.emoji} ${activeProfile.title}. Pick a Canadian registered account (like a TFSA, FHSA, RRSP, or RESP) and test how changing your contribution schedule transforms your graph over time!`}
+                criticalQuestion={`Putting away ${formatCurrency(contributionAmount)} ${scheduleInfo.label} grows to ${formatCurrency(invFutureValue)} in ${investmentPeriod} years. How much of that total is free "growth" you earned just by staying patient?`}
+                reflectionHint="Switch between Weekly, Bi-Weekly, Monthly, and Yearly schedules—or slide the Years horizon up—to watch the orange growth area expand way past the indigo contributions!"
               />
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-slate-50/80 p-5 rounded-2xl border border-orange-100">
-                  <h2 className="text-2xl font-extrabold text-orange-700 mb-4">📈 Investment & Savings Planner</h2>
+
+              {/* Registered Account Selector Cards */}
+              <div className="mb-6">
+                <h3 className="text-sm font-extrabold uppercase tracking-wide text-orange-900 mb-2">🇨🇦 Choose a Registered Account (Educational Wrapper)</h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  {Object.entries(REGISTERED_ACCOUNTS).map(([code, acct]) => {
+                    const active = selectedRegisteredAccount === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setSelectedRegisteredAccount(code)}
+                        className={`text-left p-3 rounded-2xl border-2 transition ${
+                          active
+                            ? 'bg-gradient-to-br from-orange-50 to-amber-100 border-orange-500 shadow-md ring-2 ring-orange-300'
+                            : 'bg-slate-50 border-slate-200 hover:border-orange-300'
+                        }`}
+                      >
+                        <div className="font-black text-sm text-gray-900">{acct.emoji} {code}</div>
+                        <div className="text-[11px] font-semibold text-gray-600 leading-tight mt-0.5">{acct.bestFor}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong className="text-amber-950">{activeAccount.emoji} {activeAccount.fullName} ({selectedRegisteredAccount}):</strong>{' '}
+                    <span className="text-gray-800">{activeAccount.taxRule}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTab(activeAccount.tabLink)}
+                    className="font-bold text-indigo-700 underline hover:text-indigo-900 shrink-0"
+                  >
+                    {activeAccount.tabLabel} →
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-5 gap-6">
+                <div className="lg:col-span-2 bg-slate-50/80 p-5 rounded-2xl border border-orange-100">
+                  <h2 className="text-xl font-extrabold text-orange-700 mb-3">📈 Investment Calculator</h2>
+                  <div className="mb-3 p-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-900 flex items-center justify-between gap-2">
+                    <span>Profile: {activeProfile.emoji} {activeProfile.title}</span>
+                    <button type="button" onClick={() => setSelectedTab('profile')} className="underline hover:text-orange-700">
+                      Change Quiz
+                    </button>
+                  </div>
                   <SelectInput label="Investment Type" value={investmentType} onChange={setInvestmentType} options={Object.keys(INVESTMENT_TYPES)} />
-                  <NumberInput label="Initial Investment" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
-                  <NumberInput label="Monthly Contribution (Syncs to Budget & Savings)" value={monthlyContribution} onChange={setMonthlyContribution} min={0} step={25} currency />
-                  <NumberInput label="Investment Horizon (Years)" value={investmentPeriod} onChange={setInvestmentPeriod} min={1} max={40} />
+                  <NumberInput label="Starting Amount (Initial)" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
+                  <SelectInput label="Contribution Schedule" value={contributionSchedule} onChange={setContributionSchedule} options={Object.keys(CONTRIBUTION_SCHEDULES)} />
+                  <NumberInput label={`Contribution (${scheduleInfo.label})`} value={contributionAmount} onChange={setContributionAmount} min={0} step={25} currency />
+                  <div className="mb-4">
+                    <label className="block text-gray-800 text-sm font-bold mb-1">
+                      Time Horizon: <span className="text-orange-700">{investmentPeriod} years</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={1}
+                      max={40}
+                      value={investmentPeriod}
+                      onChange={(e) => setInvestmentPeriod(Number(e.target.value))}
+                      className="w-full accent-orange-500 cursor-pointer"
+                    />
+                  </div>
                   <hr className="my-4 border-orange-200" />
                   <NumberInput label="Short-Term Savings Goal" value={goalAmount} onChange={setGoalAmount} min={0} step={100} currency />
                   <NumberInput label="Current Savings" value={currentSavings} onChange={setCurrentSavings} min={0} step={100} currency />
                 </div>
-                <div className="bg-gradient-to-br from-orange-50 to-amber-100 p-6 rounded-2xl border-2 border-orange-200 space-y-3 text-sm">
-                  <h3 className="text-xl font-black text-orange-900">🚀 Projected Growth</h3>
-                  <p><strong>Expected Annual Return:</strong> {(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%</p>
-                  <p className="text-3xl font-black text-orange-900 py-2">{investmentPeriod}-Year Value: {formatCurrency(invFutureValue)}</p>
-                  <div className="pt-3 border-t-2 border-orange-200 space-y-1.5">
-                    <p><strong>Monthly Contribution (Sent to Budget):</strong> {formatCurrency(monthlyContribution)}/mo</p>
-                    <p><strong>Months to Reach {formatCurrency(goalAmount)} Goal:</strong> {monthsToGoal === Infinity ? 'N/A (increase contribution)' : `${monthsToGoal} months`}</p>
+
+                <div className="lg:col-span-3 space-y-4">
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <div className="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                      <div className="text-[11px] uppercase font-extrabold text-indigo-700">Total Put In</div>
+                      <div className="text-xl font-black text-indigo-950 mt-0.5">{formatCurrency(investmentSeries[investmentSeries.length - 1].contributed)}</div>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                      <div className="text-[11px] uppercase font-extrabold text-emerald-700">Growth Earned</div>
+                      <div className="text-xl font-black text-emerald-950 mt-0.5">
+                        {formatCurrency(invFutureValue - investmentSeries[investmentSeries.length - 1].contributed)}
+                      </div>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-orange-100 border-2 border-orange-300">
+                      <div className="text-[11px] uppercase font-extrabold text-orange-800">{investmentPeriod}-Year Value</div>
+                      <div className="text-xl font-black text-orange-950 mt-0.5">{formatCurrency(invFutureValue)}</div>
+                    </div>
+                  </div>
+
+                  <InvestmentGrowthChart series={investmentSeries} />
+
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap justify-between gap-2 font-semibold text-gray-700">
+                    <span>Avg. Historical Return: <strong>{(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%/yr</strong></span>
+                    <span>Budget Equivalent: <strong>{formatCurrency(monthlyContribution)}/mo</strong></span>
+                    <span>Time to {formatCurrency(goalAmount)} Goal: <strong>{monthsToGoal === Infinity ? 'N/A' : `${monthsToGoal} mo`}</strong></span>
                   </div>
                 </div>
               </div>
@@ -1002,12 +1506,17 @@ export default function App() {
                   ? `Awesome work! You have a monthly surplus of ${formatCurrency(monthlyBudgetBalance)}. Notice how calm and confident it feels when your plan leaves breathing room for surprises.`
                   : `Whoa—your plan has a monthly deficit of ${formatCurrency(Math.abs(monthlyBudgetBalance))}. No panic and no shame! A simulator is the safest place to spot this and adjust your choices.`}
                 criticalQuestion={monthlyBudgetBalance >= 0
-                  ? "What's the smartest thing to do with your leftover surplus: boost your investments, save for an emergency, or add a small fun reward?"
+                  ? "What's the smartest thing to do with your leftover surplus: boost your TFSA/FHSA, save for an emergency, or add a small fun reward?"
                   : "Which single change across Housing, Transport, Vacation, or Investing feels fairest to bring your budget back to zero or positive?"}
-                reflectionHint="Real financial pros revisit their budget whenever life changes. Everything you tweak in the other tabs updates this table automatically!"
+                reflectionHint="Check the bar chart below to spot your biggest monthly expense at a glance!"
               />
               <div className="space-y-6">
-                <h2 className="text-2xl font-extrabold text-indigo-900">💰 Monthly Budget Planner — {cityChoice}</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-2xl font-extrabold text-indigo-900">💰 Monthly Budget Planner — {cityChoice}</h2>
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    {activeProfile.emoji} {activeProfile.title} • {activeAccount.emoji} {selectedRegisteredAccount}
+                  </span>
+                </div>
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-cyan-50 border-2 border-indigo-200">
                     <div className="text-xs uppercase font-extrabold text-indigo-700">Net Monthly Income</div>
@@ -1022,13 +1531,27 @@ export default function App() {
                     <div className="text-2xl font-black mt-1">{formatCurrency(monthlyBudgetBalance)}</div>
                   </div>
                 </div>
+
+                <BarComparisonChart
+                  title="📊 Where Does Your Monthly Money Go?"
+                  subtitle="Every category updates automatically from your other tabs."
+                  items={[
+                    { label: `🏠 Housing (${homeOwnershipType === 'rent' ? 'Rent' : 'Own'})`, value: activeHousingCost, color: "bg-teal-500" },
+                    { label: "🚗 Transportation", value: activeTransportationCost, color: "bg-purple-500" },
+                    { label: "🛒 Groceries", value: foodExpense, color: "bg-cyan-500" },
+                    { label: "🎮 Fun & Miscellaneous", value: entertainmentExpense + otherExpense, color: "bg-pink-500" },
+                    { label: `📈 Investing (${selectedRegisteredAccount})`, value: monthlyContribution, color: "bg-orange-500" },
+                    { label: "✈️ Vacation Savings", value: monthlyVacationSavingsCad, color: "bg-fuchsia-500" }
+                  ]}
+                />
+
                 <table className="w-full text-sm border-2 border-indigo-100 rounded-2xl overflow-hidden shadow-sm">
                   <tbody className="divide-y divide-indigo-100 bg-white">
                     <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🏠 Housing ({homeOwnershipType === 'rent' ? 'Rent' : 'Own'} + Utilities in {cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeHousingCost)}</td></tr>
                     <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🚗 Transportation ({transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeTransportationCost)}</td></tr>
                     <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🛒 Groceries ({cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(foodExpense)}</td></tr>
                     <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🎮 Entertainment & Miscellaneous</td><td className="p-3.5 text-right font-bold">{formatCurrency(entertainmentExpense + otherExpense)}</td></tr>
-                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">📈 Investments & Savings (from Investment Planner)</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyContribution)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">📈 Investing — {selectedRegisteredAccount} ({contributionSchedule})</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyContribution)}</td></tr>
                     <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">✈️ Vacation Savings ({intendToTakeVacation ? selectedVacationRegion : 'Not Selected'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyVacationSavingsCad)}</td></tr>
                   </tbody>
                 </table>
