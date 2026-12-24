@@ -463,4 +463,399 @@ export default function App() {
   // Housing State
   const [homeOwnershipType, setHomeOwnershipType] = useState('rent');
   const [selectedNumBedrooms, setSelectedNumBedrooms] = useState('1');
-  const [housingType, setHousingType
+  const [housingType, setHousingType] = useState("Condo");
+  const [downPaymentPercentage, setDownPaymentPercentage] = useState(20);
+  const [interestRate, setInterestRate] = useState(5.0);
+  const [amortizationPeriod, setAmortizationPeriod] = useState(25);
+
+  // Vacation State (Upgraded)
+  const [intendToTakeVacation, setIntendToTakeVacation] = useState(false); // Yes/No toggle
+  const [selectedVacationRegion, setSelectedVacationRegion] = useState("Europe");
+  const [durationDays, setDurationDays] = useState(7);
+  const [numPeople, setNumPeople] = useState(1);
+  const [vacationDiscretionaryForeign, setVacationDiscretionaryForeign] = useState(500);
+
+  // Investment & Savings State (Connected to Budget)
+  const [initialInvestment, setInitialInvestment] = useState(1000);
+  const [monthlyContribution, setMonthlyContribution] = useState(250);
+  const [investmentPeriod, setInvestmentPeriod] = useState(10);
+  const [investmentType, setInvestmentType] = useState("Stocks");
+  const [goalAmount, setGoalAmount] = useState(5000);
+  const [currentSavings, setCurrentSavings] = useState(1000);
+
+  // Fetch live exchange rates via /api/live-data proxy
+  useEffect(() => {
+    fetch('/api/live-data')
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => {
+        const cadToUsd = parseFloat(data.cadToUsd || data.rate);
+        if (Number.isFinite(cadToUsd) && cadToUsd > 0) {
+          setFxRatesFromCad((prev) => ({ ...prev, USD: cadToUsd }));
+          setFxStatus('live');
+        }
+      })
+      .catch(() => setFxStatus('offline'));
+  }, []);
+
+  // ==========================================
+  // REAL-TIME CALCULATIONS
+  // ==========================================
+
+  // Education totals
+  const eduSummary = useMemo(() => {
+    let cost = 0, years = 0, careers = [];
+    if (selectedEducationPathway === "University") {
+      const ug = EDUCATION_PATHWAYS_DATA.University["Undergraduate Degrees"][selectedUndergraduateProgram];
+      if (ug) { cost += ug.cost; years += ug.time; careers = [...ug.careers]; }
+      if (isPursuingPostgraduate) {
+        const pg = EDUCATION_PATHWAYS_DATA.University["Postgraduate Degrees"][selectedPostgraduateProgram];
+        if (pg) { cost += pg.cost; years += pg.time; careers = [...new Set([...careers, ...pg.careers])]; }
+      }
+    } else if (selectedEducationPathway === "College") {
+      const d = EDUCATION_PATHWAYS_DATA.College["Diploma Programs"][selectedEducationProgram];
+      if (d) { cost += d.cost; years += d.time; careers = [...d.careers]; }
+    } else if (selectedEducationPathway === "Apprenticeship") {
+      const t = EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"][selectedEducationProgram];
+      if (t) { cost += t.cost; years += t.time; careers = [...t.careers]; }
+    }
+    const monthlyLiving =
+      selectedLivingArrangement === "Living in Residence" ? 1200 :
+      selectedLivingArrangement === "Living at Home" ? 200 :
+      (currentCityData.rent + currentCityData.utilities + currentCityData.groceries + currentCityData.miscellaneous * 0.5);
+    const booksFees = ANNUAL_BOOKS_FEES_ESTIMATE * years;
+    const totalLiving = monthlyLiving * years * 12;
+    return { tuition: cost, years, careers, monthlyLiving, booksFees, totalLiving, grandTotal: cost + booksFees + totalLiving };
+  }, [selectedEducationPathway, selectedUndergraduateProgram, isPursuingPostgraduate, selectedPostgraduateProgram, selectedEducationProgram, selectedLivingArrangement, currentCityData]);
+
+  // Career / Income
+  const careerObj = CAREER_DATA[careerChoice] || { medianSalary: 60000, education: 'N/A', outlook: 'N/A', description: '' };
+  const monthlyIncomeAfterTax = calculateMonthlyIncomeAfterTax(careerObj.medianSalary, cityChoice);
+
+  // Transportation
+  const vehicle = VEHICLE_DATA[vehicleType];
+  const monthlyVehicleLoan = vehicle.purchasePrice / 60;
+  const monthlyFuelCost = vehicle.fuelType === 'Electric'
+    ? (distanceDriven / 100) * 15 * AVG_ELECTRICITY_COST_PER_KWH
+    : (distanceDriven / 100) * vehicle.fuelEfficiency * AVG_GAS_PRICE_PER_LITER;
+  const monthlyVehicleTotal = monthlyVehicleLoan + monthlyFuelCost + vehicle.maintenanceCost + vehicle.insuranceCost + vehicle.depreciation;
+  const activeTransportationCost = transportationMethod === 'vehicle' ? monthlyVehicleTotal : currentCityData.transportation;
+
+  // Housing
+  const cityHousing = MOCK_HOUSING_MARKET_DATA[cityChoice] || MOCK_HOUSING_MARKET_DATA["Ontario (General)"];
+  const estimatedRent = cityHousing.rent[selectedNumBedrooms] || currentCityData.rent;
+  const propertyValue = cityHousing.buy[housingType]?.[selectedNumBedrooms] || 350000;
+  const loanAmount = propertyValue * (1 - downPaymentPercentage / 100);
+  const rMort = (interestRate / 100) / 12;
+  const nMort = amortizationPeriod * 12;
+  const monthlyMortgage = rMort > 0 ? loanAmount * (rMort * Math.pow(1 + rMort, nMort)) / (Math.pow(1 + rMort, nMort) - 1) : loanAmount / nMort;
+  const monthlyPropertyTax = (propertyValue * 0.01) / 12;
+  const monthlyHomeInsurance = 1250 / 12;
+  const monthlyMaintenance = (propertyValue * (HOUSING_TYPES[housingType]?.maintenanceFactor || 0.06)) / 12;
+  const totalBuyMonthly = monthlyMortgage + monthlyPropertyTax + monthlyHomeInsurance + monthlyMaintenance + currentCityData.utilities;
+  const totalRentMonthly = estimatedRent + currentCityData.utilities;
+  const activeHousingCost = homeOwnershipType === 'rent' ? totalRentMonthly : totalBuyMonthly;
+  const oneTimeClosingCosts = homeOwnershipType === 'buy'
+    ? calculateLandTransferTax(propertyValue, cityChoice) + (propertyValue >= 500000 ? 12000 : 7500)
+    : 0;
+
+  // Vacation & Currency Exchange
+  const vacRegion = VACATION_COSTS_BY_REGION[selectedVacationRegion];
+  const destCurrency = vacRegion.currency;
+  const numWeeks = Math.max(1, durationDays / 7);
+  const vacBaseCad = (vacRegion.transportation + vacRegion.accommodation + vacRegion.foodDining + vacRegion.activitiesEntertainment + vacRegion.travelNecessities) * numPeople * numWeeks;
+  const cadToDestRate = fxRatesFromCad[destCurrency] || 1.0;
+  const discretionaryCad = vacationDiscretionaryForeign / cadToDestRate;
+  const totalVacationCad = vacBaseCad + discretionaryCad;
+  const monthlyVacationSavingsCad = intendToTakeVacation ? totalVacationCad / 12 : 0;
+
+  // Investment Growth
+  const invFutureValue = useMemo(() => {
+    let val = initialInvestment;
+    const rate = INVESTMENT_TYPES[investmentType].averageReturn;
+    for (let i = 1; i <= investmentPeriod; i++) {
+      val = (val + monthlyContribution * 12) * (1 + rate);
+    }
+    return val;
+  }, [initialInvestment, monthlyContribution, investmentPeriod, investmentType]);
+
+  // Budget Totals (All Automatically Linked!)
+  const foodExpense = currentCityData.groceries;
+  const utilitiesExpense = currentCityData.utilities;
+  const entertainmentExpense = Math.round(currentCityData.miscellaneous * 0.4 * 100) / 100;
+  const otherExpense = Math.round(currentCityData.miscellaneous * 0.6 * 100) / 100;
+  const totalMonthlyExpenses =
+    activeHousingCost +
+    activeTransportationCost +
+    foodExpense +
+    entertainmentExpense +
+    otherExpense +
+    monthlyContribution + // Linked from Investment Planner!
+    monthlyVacationSavingsCad; // Linked from Vacation Planner if "Yes"!
+  const monthlyBudgetBalance = monthlyIncomeAfterTax - totalMonthlyExpenses;
+
+  // Savings Goal (Linked to Investment Planner's monthlyContribution)
+  const remainingGoal = Math.max(0, goalAmount - currentSavings);
+  const monthsToGoal = monthlyContribution > 0 ? Math.ceil(remainingGoal / monthlyContribution) : Infinity;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 sm:p-8 font-sans text-gray-800">
+      <div className="max-w-6xl mx-auto">
+        <header className="flex flex-wrap items-center justify-between gap-4 mb-6 print:hidden">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-blue-900">Financial Literacy Hub</h1>
+            <p className="text-sm text-gray-600">All sections automatically sync to your Monthly Budget</p>
+          </div>
+          <div className="bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-2 shadow-sm">
+            <span className={`h-2.5 w-2.5 rounded-full ${fxStatus === 'live' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+            <span>{fxStatus === 'live' ? `Live FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(4)} USD` : `Demo FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(2)} USD`}</span>
+          </div>
+        </header>
+
+        <div className="bg-white rounded-xl shadow-xl p-5 sm:p-8">
+          {/* Navigation Tabs */}
+          <div className="flex flex-wrap gap-2 mb-6 print:hidden">
+            <TabButton label="Education Pathway" onClick={() => setSelectedTab('education')} active={selectedTab === 'education'} />
+            <TabButton label="Career & Income" onClick={() => setSelectedTab('career')} active={selectedTab === 'career'} />
+            <TabButton label="Housing Choice" onClick={() => setSelectedTab('housing')} active={selectedTab === 'housing'} />
+            <TabButton label="Transportation" onClick={() => setSelectedTab('transportation')} active={selectedTab === 'transportation'} />
+            <TabButton label="Vacation Planner" onClick={() => setSelectedTab('vacation')} active={selectedTab === 'vacation'} />
+            <TabButton label="Investment & Savings" onClick={() => setSelectedTab('investment')} active={selectedTab === 'investment'} />
+            <TabButton label="Monthly Budget" onClick={() => setSelectedTab('budget')} active={selectedTab === 'budget'} />
+            <button onClick={() => window.print()} className="ml-auto py-2 px-4 rounded-full font-semibold text-sm bg-indigo-600 text-white hover:bg-indigo-700 shadow">
+              Print / Save PDF
+            </button>
+          </div>
+
+          {/* EDUCATION TAB */}
+          {selectedTab === 'education' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-blue-700 mb-4">Education Pathway</h2>
+                <SelectInput label="Pathway" value={selectedEducationPathway} onChange={(val) => {
+                  setSelectedEducationPathway(val);
+                  if (val === 'College') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.College["Diploma Programs"])[0]);
+                  if (val === 'Apprenticeship') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])[0]);
+                  if (val !== 'University') setIsPursuingPostgraduate(false);
+                }} options={Object.keys(EDUCATION_PATHWAYS_DATA)} />
+
+                {selectedEducationPathway === "University" ? (
+                  <>
+                    <SelectInput label="Undergraduate Program" value={selectedUndergraduateProgram} onChange={setSelectedUndergraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Undergraduate Degrees"])} />
+                    <label className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-700 cursor-pointer">
+                      <input type="checkbox" checked={isPursuingPostgraduate} onChange={(e) => setIsPursuingPostgraduate(e.target.checked)} className="h-4 w-4 text-blue-600 rounded" />
+                      Pursue Postgraduate Degree?
+                    </label>
+                    {isPursuingPostgraduate && (
+                      <SelectInput label="Postgraduate Program" value={selectedPostgraduateProgram} onChange={setSelectedPostgraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Postgraduate Degrees"])} />
+                    )}
+                  </>
+                ) : (
+                  <SelectInput label="Program" value={selectedEducationProgram} onChange={setSelectedEducationProgram} options={Object.keys(selectedEducationPathway === 'College' ? EDUCATION_PATHWAYS_DATA.College["Diploma Programs"] : EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])} />
+                )}
+
+                <SelectInput label="Living Arrangement" value={selectedLivingArrangement} onChange={setSelectedLivingArrangement} options={["Living in Residence", "Living Off-Campus", "Living at Home"]} />
+                <SearchableSelectInput label="City for Living Cost" value={cityChoice} onChange={setCityChoice} options={allCities} />
+              </div>
+
+              <div className="bg-blue-50 p-5 rounded-lg border border-blue-200 space-y-2 text-sm">
+                <h3 className="text-xl font-bold text-blue-900 mb-3">Education Cost Summary</h3>
+                <p><strong>Duration:</strong> {eduSummary.years} years</p>
+                <p><strong>Tuition Total:</strong> {formatCurrency(eduSummary.tuition)}</p>
+                <p><strong>Books & Incidental Fees:</strong> {formatCurrency(eduSummary.booksFees)}</p>
+                <p><strong>Monthly Living ({cityChoice}):</strong> {formatCurrency(eduSummary.monthlyLiving)}</p>
+                <p><strong>Total Living Expenses:</strong> {formatCurrency(eduSummary.totalLiving)}</p>
+                <p className="text-xl font-bold text-blue-900 pt-3 border-t">Total Cost: {formatCurrency(eduSummary.grandTotal)}</p>
+              </div>
+            </div>
+          )}
+
+          {/* CAREER TAB */}
+          {selectedTab === 'career' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-indigo-700 mb-4">Career & Income</h2>
+                <SelectInput label="Chosen Career (Feeds Monthly Budget)" value={careerChoice} onChange={setCareerChoice} options={careerOptions} />
+                <SearchableSelectInput label="City (Determines Tax Rate)" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                <SelectInput label="Compare Career 1" value={comparisonCareer1} onChange={setComparisonCareer1} options={careerOptions} />
+                <SelectInput label="Compare Career 2" value={comparisonCareer2} onChange={setComparisonCareer2} options={careerOptions} />
+              </div>
+              <div className="bg-indigo-50 p-5 rounded-lg border border-indigo-200 space-y-2 text-sm">
+                <h3 className="text-xl font-bold text-indigo-900 mb-2">{careerChoice}</h3>
+                <p><strong>Annual Salary:</strong> {formatCurrency(careerObj.medianSalary)}</p>
+                <p><strong>Monthly Gross:</strong> {formatCurrency(careerObj.medianSalary / 12)}</p>
+                <p><strong>Est. Tax Rate ({cityChoice}):</strong> {(appliedTaxRate * 100).toFixed(1)}%</p>
+                <p className="text-lg font-bold text-indigo-900 pt-2 border-t">Net Monthly Income (Synced to Budget): {formatCurrency(monthlyIncomeAfterTax)}</p>
+                <p className="pt-2 text-gray-600">{careerObj.description}</p>
+              </div>
+            </div>
+          )}
+
+          {/* HOUSING TAB */}
+          {selectedTab === 'housing' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-amber-700 mb-4">Housing Choice</h2>
+                <div className="flex gap-4 mb-4 font-semibold text-sm">
+                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'rent'} onChange={() => setHomeOwnershipType('rent')} /> Rent</label>
+                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'buy'} onChange={() => setHomeOwnershipType('buy')} /> Buy</label>
+                </div>
+                <SearchableSelectInput label="City" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                <SelectInput label="Bedrooms" value={selectedNumBedrooms} onChange={setSelectedNumBedrooms} options={['1', '2', '3+']} />
+                {homeOwnershipType === 'buy' && (
+                  <>
+                    <SelectInput label="Home Type" value={housingType} onChange={setHousingType} options={["Condo", "Townhouse", "Detached House"]} />
+                    <NumberInput label="Down Payment (%)" value={downPaymentPercentage} onChange={setDownPaymentPercentage} min={5} max={100} step={5} />
+                    <NumberInput label="Interest Rate (%)" value={interestRate} onChange={setInterestRate} min={0.5} step={0.1} />
+                    <NumberInput label="Amortization (Years)" value={amortizationPeriod} onChange={setAmortizationPeriod} min={5} max={30} />
+                  </>
+                )}
+              </div>
+              <div className="bg-amber-50 p-5 rounded-lg border border-amber-200 space-y-2 text-sm">
+                <h3 className="text-xl font-bold text-amber-900 mb-2">{homeOwnershipType === 'rent' ? 'Renting' : 'Ownership'} Summary ({cityChoice})</h3>
+                {homeOwnershipType === 'rent' ? (
+                  <>
+                    <p><strong>Monthly Rent:</strong> {formatCurrency(estimatedRent)}</p>
+                    <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
+                  </>
+                ) : (
+                  <>
+                    <p><strong>Est. Property Value:</strong> {formatCurrency(propertyValue)}</p>
+                    <p><strong>Monthly Mortgage:</strong> {formatCurrency(monthlyMortgage)}</p>
+                    <p><strong>Property Tax + Insurance + Maint.:</strong> {formatCurrency(monthlyPropertyTax + monthlyHomeInsurance + monthlyMaintenance)}</p>
+                    <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
+                    <p className="text-red-700 font-semibold pt-2 border-t">One-Time Closing Costs: {formatCurrency(oneTimeClosingCosts)}</p>
+                  </>
+                )}
+                <p className="text-xl font-bold text-amber-900 pt-2 border-t">Monthly Housing (Synced to Budget): {formatCurrency(activeHousingCost)}</p>
+              </div>
+            </div>
+          )}
+
+          {/* TRANSPORTATION TAB */}
+          {selectedTab === 'transportation' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-emerald-700 mb-4">Transportation</h2>
+                <div className="flex gap-4 mb-4 font-semibold text-sm">
+                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'vehicle'} onChange={() => setTransportationMethod('vehicle')} /> Personal Vehicle</label>
+                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'public_transport'} onChange={() => setTransportationMethod('public_transport')} /> Public Transit</label>
+                </div>
+                {transportationMethod === 'vehicle' && (
+                  <>
+                    <SelectInput label="Vehicle" value={vehicleType} onChange={setVehicleType} options={Object.keys(VEHICLE_DATA)} />
+                    <NumberInput label="Monthly Distance (km)" value={distanceDriven} onChange={setDistanceDriven} min={0} step={50} />
+                  </>
+                )}
+              </div>
+              <div className="bg-emerald-50 p-5 rounded-lg border border-emerald-200 space-y-2 text-sm">
+                {transportationMethod === 'vehicle' ? (
+                  <>
+                    <img src={vehicle.imageUrl} alt={vehicleType} className="w-full h-40 object-cover rounded mb-3" />
+                    <p><strong>Loan Payment (60 mo):</strong> {formatCurrency(monthlyVehicleLoan)}</p>
+                    <p><strong>Fuel / Charging:</strong> {formatCurrency(monthlyFuelCost)}</p>
+                    <p><strong>Maintenance + Insurance + Depr.:</strong> {formatCurrency(vehicle.maintenanceCost + vehicle.insuranceCost + vehicle.depreciation)}</p>
+                  </>
+                ) : (
+                  <p><strong>Monthly Public Transit ({cityChoice}):</strong> {formatCurrency(currentCityData.transportation)}</p>
+                )}
+                <p className="text-xl font-bold text-emerald-900 pt-2 border-t">Monthly Transport (Synced to Budget): {formatCurrency(activeTransportationCost)}</p>
+              </div>
+            </div>
+          )}
+
+          {/* VACATION TAB (UPGRADED) */}
+          {selectedTab === 'vacation' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-purple-700 mb-4">Vacation Planner & Currency Exchange</h2>
+                <div className="mb-4 p-3 rounded-lg bg-purple-50 border border-purple-200">
+                  <p className="text-sm font-bold text-purple-900 mb-2">Do you intend to take this vacation this year?</p>
+                  <div className="flex gap-6 text-sm font-semibold">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" checked={intendToTakeVacation === true} onChange={() => setIntendToTakeVacation(true)} /> Yes (Include in Monthly Budget)
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" checked={intendToTakeVacation === false} onChange={() => setIntendToTakeVacation(false)} /> No (Just Planning)
+                    </label>
+                  </div>
+                </div>
+                <SelectInput label="Destination Region" value={selectedVacationRegion} onChange={setSelectedVacationRegion} options={Object.keys(VACATION_COSTS_BY_REGION)} />
+                <NumberInput label="Duration (Days)" value={durationDays} onChange={setDurationDays} min={1} />
+                <NumberInput label="Number of Travelers" value={numPeople} onChange={setNumPeople} min={1} />
+                <NumberInput label={`Discretionary Spending (${destCurrency})`} value={vacationDiscretionaryForeign} onChange={setVacationDiscretionaryForeign} min={0} step={50} />
+              </div>
+
+              <div className="bg-purple-50 p-5 rounded-lg border border-purple-200 space-y-2 text-sm">
+                <h3 className="text-xl font-bold text-purple-900 mb-2">Cost & Exchange Rate Breakdown</h3>
+                <p><strong>Home Residence Currency:</strong> {homeCurrency}</p>
+                <p><strong>Destination Currency:</strong> {destCurrency} (1 CAD = {cadToDestRate.toFixed(4)} {destCurrency})</p>
+                <p><strong>Base Trip Cost (Flights/Hotel/Food/Activities):</strong> {formatCurrency(vacBaseCad, 'CAD')}</p>
+                <p><strong>Discretionary Currency Purchase ({formatCurrency(vacationDiscretionaryForeign, destCurrency)}):</strong> {formatCurrency(discretionaryCad, 'CAD')}</p>
+                <p className="text-lg font-bold text-purple-900 pt-2 border-t">Total Annual Trip Cost: {formatCurrency(totalVacationCad, 'CAD')}</p>
+                <p className={`font-bold ${intendToTakeVacation ? 'text-emerald-700' : 'text-gray-500'}`}>
+                  Monthly Vacation Savings in Budget: {formatCurrency(monthlyVacationSavingsCad, 'CAD')}/mo
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* INVESTMENT & SAVINGS TAB (CONNECTED) */}
+          {selectedTab === 'investment' && (
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-2xl font-bold text-orange-700 mb-4">Investment & Savings Planner</h2>
+                <SelectInput label="Investment Type" value={investmentType} onChange={setInvestmentType} options={Object.keys(INVESTMENT_TYPES)} />
+                <NumberInput label="Initial Investment" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
+                <NumberInput label="Monthly Contribution (Synced to Budget & Savings)" value={monthlyContribution} onChange={setMonthlyContribution} min={0} step={25} currency />
+                <NumberInput label="Investment Horizon (Years)" value={investmentPeriod} onChange={setInvestmentPeriod} min={1} max={40} />
+                <hr className="my-4" />
+                <NumberInput label="Short-Term Savings Goal" value={goalAmount} onChange={setGoalAmount} min={0} step={100} currency />
+                <NumberInput label="Current Savings" value={currentSavings} onChange={setCurrentSavings} min={0} step={100} currency />
+              </div>
+              <div className="bg-orange-50 p-5 rounded-lg border border-orange-200 space-y-3 text-sm">
+                <h3 className="text-xl font-bold text-orange-900">Projected Growth</h3>
+                <p><strong>Expected Annual Return:</strong> {(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-orange-900">{investmentPeriod}-Year Value: {formatCurrency(invFutureValue)}</p>
+                <div className="pt-3 border-t">
+                  <p><strong>Monthly Contribution (Sent to Budget):</strong> {formatCurrency(monthlyContribution)}/mo</p>
+                  <p><strong>Months to Reach {formatCurrency(goalAmount)} Goal:</strong> {monthsToGoal === Infinity ? 'N/A (increase contribution)' : `${monthsToGoal} months`}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MONTHLY BUDGET TAB (AUTO-LINKED) */}
+          {selectedTab === 'budget' && (
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold text-teal-800">Monthly Budget Planner — {cityChoice}</h2>
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-teal-50 border border-teal-200">
+                  <div className="text-xs uppercase font-bold text-teal-700">Net Monthly Income</div>
+                  <div className="text-2xl font-bold">{formatCurrency(monthlyIncomeAfterTax)}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-gray-50 border">
+                  <div className="text-xs uppercase font-bold text-gray-600">Total Monthly Expenses</div>
+                  <div className="text-2xl font-bold">{formatCurrency(totalMonthlyExpenses)}</div>
+                </div>
+                <div className={`p-4 rounded-lg border ${monthlyBudgetBalance >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
+                  <div className="text-xs uppercase font-bold">{monthlyBudgetBalance >= 0 ? 'Monthly Surplus' : 'Monthly Deficit'}</div>
+                  <div className="text-2xl font-bold">{formatCurrency(monthlyBudgetBalance)}</div>
+                </div>
+              </div>
+              <table className="w-full text-sm border rounded-lg overflow-hidden">
+                <tbody className="divide-y">
+                  <tr><td className="p-3 font-medium">Housing ({homeOwnershipType === 'rent' ? 'Rent' : 'Own'} + Utilities in {cityChoice})</td><td className="p-3 text-right">{formatCurrency(activeHousingCost)}</td></tr>
+                  <tr><td className="p-3 font-medium">Transportation ({transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'})</td><td className="p-3 text-right">{formatCurrency(activeTransportationCost)}</td></tr>
+                  <tr><td className="p-3 font-medium">Groceries ({cityChoice})</td><td className="p-3 text-right">{formatCurrency(foodExpense)}</td></tr>
+                  <tr><td className="p-3 font-medium">Entertainment & Miscellaneous</td><td className="p-3 text-right">{formatCurrency(entertainmentExpense + otherExpense)}</td></tr>
+                  <tr><td className="p-3 font-medium">Investments & Savings (from Investment Planner)</td><td className="p-3 text-right">{formatCurrency(monthlyContribution)}</td></tr>
+                  <tr><td className="p-3 font-medium">Vacation Savings ({intendToTakeVacation ? selectedVacationRegion : 'Not Selected'})</td><td className="p-3 text-right">{formatCurrency(monthlyVacationSavingsCad)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
