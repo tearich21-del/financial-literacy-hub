@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 // ==========================================
 // DATA SETS (Cities, Housing, Careers, Vehicles, Education)
@@ -11,7 +11,6 @@ const CANADIAN_CITIES = [
 ];
 
 const HOME_MARKET_DATA = {
-  // Canadian Cities
   "St. John's": { rent: 999, propertyTax: 180, utilities: 215, transportation: 90, groceries: 350, miscellaneous: 846, totalMonthly: 2500 },
   "Charlottetown": { rent: 1600, propertyTax: 280, utilities: 280, transportation: 90, groceries: 350, miscellaneous: 815, totalMonthly: 3135 },
   "Halifax": { rent: 1650, propertyTax: 300, utilities: 200, transportation: 80, groceries: 400, miscellaneous: 870, totalMonthly: 3200 },
@@ -31,8 +30,6 @@ const HOME_MARKET_DATA = {
   "Whitehorse": { rent: 1900, propertyTax: 350, utilities: 244, transportation: 349, groceries: 601, miscellaneous: 980, totalMonthly: 4074 },
   "Yellowknife": { rent: 1437, propertyTax: 280, utilities: 350, transportation: 400, groceries: 650, miscellaneous: 1003, totalMonthly: 3840 },
   "Iqaluit": { rent: 1688, propertyTax: 300, utilities: 400, transportation: 350, groceries: 800, miscellaneous: 1126, totalMonthly: 4364 },
-
-  // US Cities
   "New York City": { rent: 3500, propertyTax: 800, utilities: 150, transportation: 127, groceries: 450, miscellaneous: 773, totalMonthly: 5000 },
   "Boston": { rent: 3246, propertyTax: 700, utilities: 200, transportation: 90, groceries: 400, miscellaneous: 564, totalMonthly: 4500 },
   "Philadelphia": { rent: 1750, propertyTax: 380, utilities: 170, transportation: 96, groceries: 400, miscellaneous: 884, totalMonthly: 3300 },
@@ -154,24 +151,24 @@ const parseUserCareers = (careerString, existingCareers) => {
 const CAREER_DATA = parseUserCareers(USER_PROVIDED_CAREER_STRING, ORIGINAL_CAREER_DATA);
 
 const VEHICLE_DATA = {
-  "Compact Sedan (e.g., Honda Civic)": { purchasePrice: 25000, fuelEfficiency: 7.5, maintenanceCost: 50, insuranceCost: 100, depreciation: 200, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/ADD8E6/000?text=Honda+Civic" },
-  "Mid-size SUV (e.g., Toyota RAV4)": { purchasePrice: 35000, fuelEfficiency: 10.0, maintenanceCost: 70, insuranceCost: 120, depreciation: 250, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/90EE90/000?text=Toyota+RAV4" },
-  "Electric Vehicle (e.g., Tesla Model 3)": { purchasePrice: 45000, fuelEfficiency: 0, maintenanceCost: 40, insuranceCost: 130, depreciation: 300, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/ADD8E6/000?text=Tesla+Model+3" },
-  "Hybrid Car (e.g., Toyota Prius)": { purchasePrice: 30000, fuelEfficiency: 5.0, maintenanceCost: 60, insuranceCost: 110, depreciation: 220, fuelType: 'Hybrid', imageUrl: "https://placehold.co/300x200/90EE90/000?text=Toyota+Prius" },
-  "Motorcycle (e.g., Harley-Davidson)": { purchasePrice: 10000, fuelEfficiency: 4.0, maintenanceCost: 30, insuranceCost: 80, depreciation: 100, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/F08080/000?text=Motorcycle" },
-  "Luxury Sedan (e.g., Mercedes-Benz C-Class)": { purchasePrice: 55000, fuelEfficiency: 9.0, maintenanceCost: 120, insuranceCost: 180, depreciation: 400, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/DDA0DD/000?text=Mercedes+C-Class" },
-  "Sports Car (e.g., Chevrolet Corvette)": { purchasePrice: 80000, fuelEfficiency: 12.0, maintenanceCost: 200, insuranceCost: 300, depreciation: 600, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/FFD700/000?text=Chevy+Corvette" },
-  "Full-size Pickup (e.g., Ford F-150)": { purchasePrice: 60000, fuelEfficiency: 13.0, maintenanceCost: 100, insuranceCost: 150, depreciation: 450, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/B0E0E6/000?text=Ford+F-150" },
-  "Minivan (e.g., Chrysler Pacifica)": { purchasePrice: 40000, fuelEfficiency: 11.0, maintenanceCost: 80, insuranceCost: 130, depreciation: 300, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/D3D3D3/000?text=Chrysler+Pacifica" },
-  "Compact Crossover (e.g., Nissan Rogue)": { purchasePrice: 30000, fuelEfficiency: 8.5, maintenanceCost: 60, insuranceCost: 110, depreciation: 220, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/FFC0CB/000?text=Nissan+Rogue" },
-  "Performance Sedan (e.g., BMW M3)": { purchasePrice: 75000, fuelEfficiency: 11.5, maintenanceCost: 180, insuranceCost: 250, depreciation: 550, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/A52A2A/FFF?text=BMW+M3" },
-  "Electric SUV (e.g., Hyundai Ioniq 5)": { purchasePrice: 50000, fuelEfficiency: 0, maintenanceCost: 50, insuranceCost: 140, depreciation: 350, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/DDA0DD/000?text=Hyundai+Ioniq+5" },
-  "Luxury SUV (e.g., Lexus RX)": { purchasePrice: 70000, fuelEfficiency: 10.5, maintenanceCost: 150, insuranceCost: 200, depreciation: 500, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/2F4F4F/FFF?text=Lexus+RX" },
-  "Premium Sedan (e.g., Acura TLX)": { purchasePrice: 45000, fuelEfficiency: 8.0, maintenanceCost: 90, insuranceCost: 140, depreciation: 320, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/4682B4/000?text=Acura+TLX" },
-  "Large SUV (e.g., Cadillac Escalade)": { purchasePrice: 90000, fuelEfficiency: 15.0, maintenanceCost: 200, insuranceCost: 280, depreciation: 700, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/6A5ACD/FFF?text=Cadillac+Escalade" },
-  "Compact Hatchback (e.g., Volkswagen Golf)": { purchasePrice: 28000, fuelEfficiency: 7.0, maintenanceCost: 45, insuranceCost: 95, depreciation: 180, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/778899/FFF?text=VW+Golf" },
-  "Off-road SUV (e.g., Jeep Wrangler)": { purchasePrice: 50000, fuelEfficiency: 14.0, maintenanceCost: 110, insuranceCost: 160, depreciation: 380, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/B8860B/FFF?text=Jeep+Wrangler" },
-  "Luxury Electric Sedan (e.g., Porsche Taycan)": { purchasePrice: 100000, fuelEfficiency: 0, maintenanceCost: 100, insuranceCost: 350, depreciation: 800, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/00008B/FFF?text=Porsche+Taycan" },
+  "Compact Sedan (e.g., Honda Civic)": { purchasePrice: 25000, fuelEfficiency: 7.5, maintenanceCost: 50, insuranceCost: 100, depreciation: 200, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/38BDF8/0F172A?text=Honda+Civic" },
+  "Mid-size SUV (e.g., Toyota RAV4)": { purchasePrice: 35000, fuelEfficiency: 10.0, maintenanceCost: 70, insuranceCost: 120, depreciation: 250, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/34D399/0F172A?text=Toyota+RAV4" },
+  "Electric Vehicle (e.g., Tesla Model 3)": { purchasePrice: 45000, fuelEfficiency: 0, maintenanceCost: 40, insuranceCost: 130, depreciation: 300, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/818CF8/FFF?text=Tesla+Model+3" },
+  "Hybrid Car (e.g., Toyota Prius)": { purchasePrice: 30000, fuelEfficiency: 5.0, maintenanceCost: 60, insuranceCost: 110, depreciation: 220, fuelType: 'Hybrid', imageUrl: "https://placehold.co/300x200/4ADE80/0F172A?text=Toyota+Prius" },
+  "Motorcycle (e.g., Harley-Davidson)": { purchasePrice: 10000, fuelEfficiency: 4.0, maintenanceCost: 30, insuranceCost: 80, depreciation: 100, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/FB7185/FFF?text=Motorcycle" },
+  "Luxury Sedan (e.g., Mercedes-Benz C-Class)": { purchasePrice: 55000, fuelEfficiency: 9.0, maintenanceCost: 120, insuranceCost: 180, depreciation: 400, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/C084FC/FFF?text=Mercedes+C-Class" },
+  "Sports Car (e.g., Chevrolet Corvette)": { purchasePrice: 80000, fuelEfficiency: 12.0, maintenanceCost: 200, insuranceCost: 300, depreciation: 600, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/FBBF24/0F172A?text=Chevy+Corvette" },
+  "Full-size Pickup (e.g., Ford F-150)": { purchasePrice: 60000, fuelEfficiency: 13.0, maintenanceCost: 100, insuranceCost: 150, depreciation: 450, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/60A5FA/FFF?text=Ford+F-150" },
+  "Minivan (e.g., Chrysler Pacifica)": { purchasePrice: 40000, fuelEfficiency: 11.0, maintenanceCost: 80, insuranceCost: 130, depreciation: 300, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/94A3B8/FFF?text=Chrysler+Pacifica" },
+  "Compact Crossover (e.g., Nissan Rogue)": { purchasePrice: 30000, fuelEfficiency: 8.5, maintenanceCost: 60, insuranceCost: 110, depreciation: 220, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/F472B6/FFF?text=Nissan+Rogue" },
+  "Performance Sedan (e.g., BMW M3)": { purchasePrice: 75000, fuelEfficiency: 11.5, maintenanceCost: 180, insuranceCost: 250, depreciation: 550, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/F87171/FFF?text=BMW+M3" },
+  "Electric SUV (e.g., Hyundai Ioniq 5)": { purchasePrice: 50000, fuelEfficiency: 0, maintenanceCost: 50, insuranceCost: 140, depreciation: 350, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/A78BFA/FFF?text=Hyundai+Ioniq+5" },
+  "Luxury SUV (e.g., Lexus RX)": { purchasePrice: 70000, fuelEfficiency: 10.5, maintenanceCost: 150, insuranceCost: 200, depreciation: 500, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/334155/FFF?text=Lexus+RX" },
+  "Premium Sedan (e.g., Acura TLX)": { purchasePrice: 45000, fuelEfficiency: 8.0, maintenanceCost: 90, insuranceCost: 140, depreciation: 320, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/3B82F6/FFF?text=Acura+TLX" },
+  "Large SUV (e.g., Cadillac Escalade)": { purchasePrice: 90000, fuelEfficiency: 15.0, maintenanceCost: 200, insuranceCost: 280, depreciation: 700, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/6366F1/FFF?text=Cadillac+Escalade" },
+  "Compact Hatchback (e.g., Volkswagen Golf)": { purchasePrice: 28000, fuelEfficiency: 7.0, maintenanceCost: 45, insuranceCost: 95, depreciation: 180, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/475569/FFF?text=VW+Golf" },
+  "Off-road SUV (e.g., Jeep Wrangler)": { purchasePrice: 50000, fuelEfficiency: 14.0, maintenanceCost: 110, insuranceCost: 160, depreciation: 380, fuelType: 'Gasoline', imageUrl: "https://placehold.co/300x200/D97706/FFF?text=Jeep+Wrangler" },
+  "Luxury Electric Sedan (e.g., Porsche Taycan)": { purchasePrice: 100000, fuelEfficiency: 0, maintenanceCost: 100, insuranceCost: 350, depreciation: 800, fuelType: 'Electric', imageUrl: "https://placehold.co/300x200/1E1B4B/FFF?text=Porsche+Taycan" },
 };
 
 const HOUSING_TYPES = {
@@ -253,7 +250,6 @@ const EDUCATION_PATHWAYS_DATA = {
   }
 };
 
-// Vacation costs (weekly per person in CAD base) + local currency code
 const VACATION_COSTS_BY_REGION = {
   "Ontario": { currency: "CAD", transportation: 300, accommodation: 800, foodDining: 400, activitiesEntertainment: 300, travelNecessities: 50 },
   "Canada (Other Provinces)": { currency: "CAD", transportation: 400, accommodation: 900, foodDining: 450, activitiesEntertainment: 350, travelNecessities: 70 },
@@ -267,18 +263,8 @@ const VACATION_COSTS_BY_REGION = {
   "African Nations": { currency: "ZAR", transportation: 1300, accommodation: 1000, foodDining: 500, activitiesEntertainment: 700, travelNecessities: 250 },
 };
 
-// Fallback FX rates expressed as "1 CAD = X target currency"
 const FALLBACK_FX_FROM_CAD = {
-  CAD: 1.0,
-  USD: 0.72,
-  EUR: 0.67,
-  GBP: 0.57,
-  JPY: 110.5,
-  MXN: 14.5,
-  CRC: 365.0,
-  BRL: 4.15,
-  AED: 2.65,
-  ZAR: 13.1,
+  CAD: 1.0, USD: 0.72, EUR: 0.67, GBP: 0.57, JPY: 110.5, MXN: 14.5, CRC: 365.0, BRL: 4.15, AED: 2.65, ZAR: 13.1,
 };
 
 const TAX_RATES_BY_REGION = {
@@ -327,7 +313,108 @@ const calculateLandTransferTax = (propertyValue, city) => {
 };
 
 // ==========================================
-// REUSABLE FIXED SEARCHABLE SELECT (SHOWS ALL CITIES)
+// CARTOON SEL COACH CHARACTERS (SVG)
+// ==========================================
+
+const CharacterAvatar = ({ id }) => {
+  const avatars = {
+    nova: (
+      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow">
+        <circle cx="40" cy="40" r="38" fill="#6366F1" stroke="#E0E7FF" strokeWidth="4" />
+        <ellipse cx="40" cy="46" rx="22" ry="20" fill="#FDE68A" />
+        <path d="M18 40 C20 18, 60 18, 62 40 C56 29, 24 29, 18 40 Z" fill="#312E81" />
+        <circle cx="32" cy="46" r="3.2" fill="#1E1B4B" />
+        <circle cx="48" cy="46" r="3.2" fill="#1E1B4B" />
+        <circle cx="33" cy="45" r="1" fill="#FFF" />
+        <circle cx="49" cy="45" r="1" fill="#FFF" />
+        <path d="M33 55 Q40 62 47 55" stroke="#1E1B4B" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+        <circle cx="62" cy="20" r="6" fill="#F472B6" />
+        <path d="M62 12 L63.5 18 L69.5 19.5 L63.5 21 L62 27 L60.5 21 L54.5 19.5 L60.5 18 Z" fill="#FEF08A" />
+      </svg>
+    ),
+    finn: (
+      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow">
+        <circle cx="40" cy="40" r="38" fill="#14B8A6" stroke="#CCFBF1" strokeWidth="4" />
+        <ellipse cx="40" cy="47" rx="22" ry="20" fill="#FED7AA" />
+        <path d="M17 38 Q40 12 63 38 Z" fill="#0F766E" />
+        <rect x="24" y="41" width="13" height="10" rx="4" fill="none" stroke="#115E59" strokeWidth="2.5" />
+        <rect x="43" y="41" width="13" height="10" rx="4" fill="none" stroke="#115E59" strokeWidth="2.5" />
+        <line x1="37" y1="46" x2="43" y2="46" stroke="#115E59" strokeWidth="2.5" />
+        <circle cx="30.5" cy="46" r="2.5" fill="#134E4A" />
+        <circle cx="49.5" cy="46" r="2.5" fill="#134E4A" />
+        <path d="M32 56 Q40 61 48 56" stroke="#134E4A" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+      </svg>
+    ),
+    pixel: (
+      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow">
+        <circle cx="40" cy="40" r="38" fill="#A855F7" stroke="#F3E8FF" strokeWidth="4" />
+        <rect x="20" y="24" width="40" height="36" rx="12" fill="#F8FAFC" stroke="#581C87" strokeWidth="3" />
+        <line x1="40" y1="12" x2="40" y2="24" stroke="#FDE047" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="40" cy="11" r="4" fill="#FDE047" />
+        <rect x="26" y="34" width="28" height="14" rx="7" fill="#3B0764" />
+        <circle cx="33" cy="41" r="3" fill="#22D3EE" />
+        <circle cx="47" cy="41" r="3" fill="#22D3EE" />
+        <path d="M33 53 Q40 58 47 53" stroke="#581C87" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      </svg>
+    ),
+    zuri: (
+      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow">
+        <circle cx="40" cy="40" r="38" fill="#F97316" stroke="#FFEDD5" strokeWidth="4" />
+        <circle cx="40" cy="24" r="10" fill="#431407" />
+        <ellipse cx="40" cy="46" rx="21" ry="20" fill="#D97706" />
+        <path d="M19 42 Q40 22 61 42 Q55 30 40 30 Q25 30 19 42 Z" fill="#431407" />
+        <circle cx="32" cy="46" r="3" fill="#1C1917" />
+        <circle cx="48" cy="46" r="3" fill="#1C1917" />
+        <circle cx="33" cy="45" r="1" fill="#FFF" />
+        <circle cx="49" cy="45" r="1" fill="#FFF" />
+        <path d="M32 54 Q40 62 48 54" stroke="#FFF" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle cx="62" cy="58" r="7" fill="#22C55E" />
+        <path d="M58.5 58 L61 60.5 L65.5 55.5" stroke="#FFF" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      </svg>
+    )
+  };
+  return avatars[id] || avatars.nova;
+};
+
+const CoachCard = ({ characterId, name, selSkill, message, criticalQuestion, reflectionHint, accentClass }) => {
+  const [showHint, setShowHint] = useState(false);
+  return (
+    <div className={`rounded-2xl border-2 p-4 sm:p-5 mb-6 flex flex-col sm:flex-row gap-4 items-start shadow-md ${accentClass}`}>
+      <CharacterAvatar id={characterId} />
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 mb-1">
+          <span className="font-extrabold text-gray-900 text-base">{name}</span>
+          <span className="text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-white/80 text-indigo-800 border border-indigo-200">
+            Ontario Math SEL: {selSkill}
+          </span>
+        </div>
+        <p className="text-sm text-gray-800 leading-relaxed mb-3">{message}</p>
+        <div className="bg-white/85 rounded-xl p-3 border border-black/10">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold text-indigo-900">
+              🤔 Think About It: <span className="font-semibold text-gray-800">{criticalQuestion}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowHint((v) => !v)}
+              className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition shrink-0 print:hidden"
+            >
+              {showHint ? 'Hide Idea' : 'Need a Clue?'}
+            </button>
+          </div>
+          {showHint && (
+            <p className="mt-2 text-xs text-indigo-800 bg-indigo-50 p-2 rounded-lg border border-indigo-100">
+              💡 {reflectionHint}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// REUSABLE UI CONTROLS
 // ==========================================
 
 const SearchableSelectInput = ({ label, value, onChange, options }) => {
@@ -347,7 +434,7 @@ const SearchableSelectInput = ({ label, value, onChange, options }) => {
 
   return (
     <div className="mb-4 relative">
-      <label className="block text-gray-700 text-sm font-bold mb-2">{label}:</label>
+      <label className="block text-gray-800 text-sm font-bold mb-1.5">{label}:</label>
       <input
         type="text"
         value={isOpen ? searchTerm : value}
@@ -361,14 +448,14 @@ const SearchableSelectInput = ({ label, value, onChange, options }) => {
         }}
         onBlur={() => setTimeout(() => { setIsOpen(false); setSearchTerm(''); }, 180)}
         placeholder="Click to browse all cities or type to search..."
-        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+        className="shadow-sm border-2 border-indigo-100 rounded-xl w-full py-2.5 px-3 text-gray-800 leading-tight focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-400 bg-white transition"
       />
       {isOpen && (
-        <ul className="absolute z-20 w-full bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto shadow-lg">
+        <ul className="absolute z-20 w-full bg-white border-2 border-indigo-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-xl">
           {filteredOptions.length > 0 ? filteredOptions.map((option) => (
             <li
               key={option}
-              className={`px-3 py-2 cursor-pointer text-sm ${option === value ? 'bg-blue-50 font-semibold text-blue-700' : 'hover:bg-gray-100'}`}
+              className={`px-3 py-2 cursor-pointer text-sm ${option === value ? 'bg-indigo-100 font-bold text-indigo-800' : 'hover:bg-violet-50'}`}
               onMouseDown={() => handleSelect(option)}
             >
               {option}
@@ -384,7 +471,7 @@ const SearchableSelectInput = ({ label, value, onChange, options }) => {
 
 const NumberInput = ({ label, value, onChange, min = 0, max, step = 1, currency = false }) => (
   <div className="mb-4">
-    <label className="block text-gray-700 text-sm font-bold mb-1">
+    <label className="block text-gray-800 text-sm font-bold mb-1.5">
       {label}{currency ? ' ($)' : ''}:
     </label>
     <input
@@ -394,18 +481,18 @@ const NumberInput = ({ label, value, onChange, min = 0, max, step = 1, currency 
       min={min}
       max={max}
       step={step}
-      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+      className="shadow-sm border-2 border-indigo-100 rounded-xl w-full py-2.5 px-3 text-gray-800 leading-tight focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-400 bg-white transition"
     />
   </div>
 );
 
 const SelectInput = ({ label, value, onChange, options }) => (
   <div className="mb-4">
-    <label className="block text-gray-700 text-sm font-bold mb-1">{label}:</label>
+    <label className="block text-gray-800 text-sm font-bold mb-1.5">{label}:</label>
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+      className="shadow-sm border-2 border-indigo-100 rounded-xl w-full py-2.5 px-3 text-gray-800 leading-tight focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-400 bg-white transition"
     >
       {options.map((opt) => (
         <option key={opt} value={opt}>{opt}</option>
@@ -414,14 +501,17 @@ const SelectInput = ({ label, value, onChange, options }) => (
   </div>
 );
 
-const TabButton = ({ label, onClick, active }) => (
+const TabButton = ({ label, emoji, onClick, active }) => (
   <button
     onClick={onClick}
-    className={`py-2 px-4 rounded-full font-semibold text-sm transition duration-200 ${
-      active ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+    className={`py-2.5 px-4 rounded-2xl font-bold text-sm transition-all duration-200 flex items-center gap-1.5 ${
+      active
+        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg scale-[1.03]'
+        : 'bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-100'
     }`}
   >
-    {label}
+    <span>{emoji}</span>
+    <span>{label}</span>
   </button>
 );
 
@@ -432,7 +522,7 @@ const TabButton = ({ label, onClick, active }) => (
 export default function App() {
   const [selectedTab, setSelectedTab] = useState('education');
   const [fxRatesFromCad, setFxRatesFromCad] = useState(FALLBACK_FX_FROM_CAD);
-  const [fxStatus, setFxStatus] = useState('offline'); // 'live' | 'offline'
+  const [fxStatus, setFxStatus] = useState('offline');
 
   // Shared City / Tax State
   const allCities = useMemo(() => Object.keys(HOME_MARKET_DATA).sort(), []);
@@ -441,7 +531,7 @@ export default function App() {
   const homeCurrency = getHomeCurrencyForCity(cityChoice);
   const appliedTaxRate = getTaxRateForCity(cityChoice);
 
-  // Education State (with Postgraduate preserved)
+  // Education State (Postgraduate preserved)
   const [selectedEducationPathway, setSelectedEducationPathway] = useState("University");
   const [selectedUndergraduateProgram, setSelectedUndergraduateProgram] = useState("Bachelor of Computer Science (BCS)");
   const [isPursuingPostgraduate, setIsPursuingPostgraduate] = useState(false);
@@ -468,14 +558,14 @@ export default function App() {
   const [interestRate, setInterestRate] = useState(5.0);
   const [amortizationPeriod, setAmortizationPeriod] = useState(25);
 
-  // Vacation State (Upgraded)
-  const [intendToTakeVacation, setIntendToTakeVacation] = useState(false); // Yes/No toggle
+  // Vacation State
+  const [intendToTakeVacation, setIntendToTakeVacation] = useState(false);
   const [selectedVacationRegion, setSelectedVacationRegion] = useState("Europe");
   const [durationDays, setDurationDays] = useState(7);
   const [numPeople, setNumPeople] = useState(1);
   const [vacationDiscretionaryForeign, setVacationDiscretionaryForeign] = useState(500);
 
-  // Investment & Savings State (Connected to Budget)
+  // Investment & Savings State
   const [initialInvestment, setInitialInvestment] = useState(1000);
   const [monthlyContribution, setMonthlyContribution] = useState(250);
   const [investmentPeriod, setInvestmentPeriod] = useState(10);
@@ -483,7 +573,6 @@ export default function App() {
   const [goalAmount, setGoalAmount] = useState(5000);
   const [currentSavings, setCurrentSavings] = useState(1000);
 
-  // Fetch live exchange rates via /api/live-data proxy
   useEffect(() => {
     fetch('/api/live-data')
       .then((res) => (res.ok ? res.json() : Promise.reject()))
@@ -501,7 +590,6 @@ export default function App() {
   // REAL-TIME CALCULATIONS
   // ==========================================
 
-  // Education totals
   const eduSummary = useMemo(() => {
     let cost = 0, years = 0, careers = [];
     if (selectedEducationPathway === "University") {
@@ -527,11 +615,9 @@ export default function App() {
     return { tuition: cost, years, careers, monthlyLiving, booksFees, totalLiving, grandTotal: cost + booksFees + totalLiving };
   }, [selectedEducationPathway, selectedUndergraduateProgram, isPursuingPostgraduate, selectedPostgraduateProgram, selectedEducationProgram, selectedLivingArrangement, currentCityData]);
 
-  // Career / Income
   const careerObj = CAREER_DATA[careerChoice] || { medianSalary: 60000, education: 'N/A', outlook: 'N/A', description: '' };
   const monthlyIncomeAfterTax = calculateMonthlyIncomeAfterTax(careerObj.medianSalary, cityChoice);
 
-  // Transportation
   const vehicle = VEHICLE_DATA[vehicleType];
   const monthlyVehicleLoan = vehicle.purchasePrice / 60;
   const monthlyFuelCost = vehicle.fuelType === 'Electric'
@@ -540,7 +626,6 @@ export default function App() {
   const monthlyVehicleTotal = monthlyVehicleLoan + monthlyFuelCost + vehicle.maintenanceCost + vehicle.insuranceCost + vehicle.depreciation;
   const activeTransportationCost = transportationMethod === 'vehicle' ? monthlyVehicleTotal : currentCityData.transportation;
 
-  // Housing
   const cityHousing = MOCK_HOUSING_MARKET_DATA[cityChoice] || MOCK_HOUSING_MARKET_DATA["Ontario (General)"];
   const estimatedRent = cityHousing.rent[selectedNumBedrooms] || currentCityData.rent;
   const propertyValue = cityHousing.buy[housingType]?.[selectedNumBedrooms] || 350000;
@@ -558,7 +643,6 @@ export default function App() {
     ? calculateLandTransferTax(propertyValue, cityChoice) + (propertyValue >= 500000 ? 12000 : 7500)
     : 0;
 
-  // Vacation & Currency Exchange
   const vacRegion = VACATION_COSTS_BY_REGION[selectedVacationRegion];
   const destCurrency = vacRegion.currency;
   const numWeeks = Math.max(1, durationDays / 7);
@@ -568,7 +652,6 @@ export default function App() {
   const totalVacationCad = vacBaseCad + discretionaryCad;
   const monthlyVacationSavingsCad = intendToTakeVacation ? totalVacationCad / 12 : 0;
 
-  // Investment Growth
   const invFutureValue = useMemo(() => {
     let val = initialInvestment;
     const rate = INVESTMENT_TYPES[investmentType].averageReturn;
@@ -578,9 +661,7 @@ export default function App() {
     return val;
   }, [initialInvestment, monthlyContribution, investmentPeriod, investmentType]);
 
-  // Budget Totals (All Automatically Linked!)
   const foodExpense = currentCityData.groceries;
-  const utilitiesExpense = currentCityData.utilities;
   const entertainmentExpense = Math.round(currentCityData.miscellaneous * 0.4 * 100) / 100;
   const otherExpense = Math.round(currentCityData.miscellaneous * 0.6 * 100) / 100;
   const totalMonthlyExpenses =
@@ -589,270 +670,370 @@ export default function App() {
     foodExpense +
     entertainmentExpense +
     otherExpense +
-    monthlyContribution + // Linked from Investment Planner!
-    monthlyVacationSavingsCad; // Linked from Vacation Planner if "Yes"!
+    monthlyContribution +
+    monthlyVacationSavingsCad;
   const monthlyBudgetBalance = monthlyIncomeAfterTax - totalMonthlyExpenses;
 
-  // Savings Goal (Linked to Investment Planner's monthlyContribution)
   const remainingGoal = Math.max(0, goalAmount - currentSavings);
   const monthsToGoal = monthlyContribution > 0 ? Math.ceil(remainingGoal / monthlyContribution) : Infinity;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 sm:p-8 font-sans text-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-violet-500 to-cyan-400 p-4 sm:p-8 font-sans text-gray-800">
       <div className="max-w-6xl mx-auto">
-        <header className="flex flex-wrap items-center justify-between gap-4 mb-6 print:hidden">
+        {/* Vibrant Hero Header */}
+        <header className="flex flex-wrap items-center justify-between gap-4 mb-6 text-white print:hidden">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-blue-900">Financial Literacy Hub</h1>
-            <p className="text-sm text-gray-600">All sections automatically sync to your Monthly Budget</p>
+            <div className="inline-block bg-white/20 backdrop-blur-sm text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+              🚀 Grade 8 Future Lab • Ontario Math SEL Edition
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-sm">
+              Financial Literacy Hub
+            </h1>
+            <p className="text-sm sm:text-base text-indigo-50 font-medium mt-1">
+              Test big life choices, ask bold questions, and watch your budget update live!
+            </p>
           </div>
-          <div className="bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-2 shadow-sm">
-            <span className={`h-2.5 w-2.5 rounded-full ${fxStatus === 'live' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
-            <span>{fxStatus === 'live' ? `Live FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(4)} USD` : `Demo FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(2)} USD`}</span>
+          <div className="bg-white/95 text-indigo-900 rounded-2xl px-4 py-2 text-xs font-bold flex items-center gap-2 shadow-lg">
+            <span className={`h-3 w-3 rounded-full ${fxStatus === 'live' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
+            <span>
+              {fxStatus === 'live'
+                ? `Live FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(4)} USD`
+                : `Demo FX • 1 CAD = ${fxRatesFromCad.USD.toFixed(2)} USD`}
+            </span>
           </div>
         </header>
 
-        <div className="bg-white rounded-xl shadow-xl p-5 sm:p-8">
+        <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-5 sm:p-8 border border-white/60">
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2 mb-6 print:hidden">
-            <TabButton label="Education Pathway" onClick={() => setSelectedTab('education')} active={selectedTab === 'education'} />
-            <TabButton label="Career & Income" onClick={() => setSelectedTab('career')} active={selectedTab === 'career'} />
-            <TabButton label="Housing Choice" onClick={() => setSelectedTab('housing')} active={selectedTab === 'housing'} />
-            <TabButton label="Transportation" onClick={() => setSelectedTab('transportation')} active={selectedTab === 'transportation'} />
-            <TabButton label="Vacation Planner" onClick={() => setSelectedTab('vacation')} active={selectedTab === 'vacation'} />
-            <TabButton label="Investment & Savings" onClick={() => setSelectedTab('investment')} active={selectedTab === 'investment'} />
-            <TabButton label="Monthly Budget" onClick={() => setSelectedTab('budget')} active={selectedTab === 'budget'} />
-            <button onClick={() => window.print()} className="ml-auto py-2 px-4 rounded-full font-semibold text-sm bg-indigo-600 text-white hover:bg-indigo-700 shadow">
-              Print / Save PDF
+            <TabButton emoji="🎓" label="Education" onClick={() => setSelectedTab('education')} active={selectedTab === 'education'} />
+            <TabButton emoji="💼" label="Career" onClick={() => setSelectedTab('career')} active={selectedTab === 'career'} />
+            <TabButton emoji="🏠" label="Housing" onClick={() => setSelectedTab('housing')} active={selectedTab === 'housing'} />
+            <TabButton emoji="🚗" label="Transport" onClick={() => setSelectedTab('transportation')} active={selectedTab === 'transportation'} />
+            <TabButton emoji="✈️" label="Vacation" onClick={() => setSelectedTab('vacation')} active={selectedTab === 'vacation'} />
+            <TabButton emoji="📈" label="Investing" onClick={() => setSelectedTab('investment')} active={selectedTab === 'investment'} />
+            <TabButton emoji="💰" label="My Budget" onClick={() => setSelectedTab('budget')} active={selectedTab === 'budget'} />
+            <button
+              onClick={() => window.print()}
+              className="ml-auto py-2.5 px-4 rounded-2xl font-bold text-sm bg-emerald-500 text-white hover:bg-emerald-600 shadow-md transition flex items-center gap-1.5"
+            >
+              <span>🖨️</span>
+              <span>Print / PDF</span>
             </button>
           </div>
 
           {/* EDUCATION TAB */}
           {selectedTab === 'education' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-blue-700 mb-4">Education Pathway</h2>
-                <SelectInput label="Pathway" value={selectedEducationPathway} onChange={(val) => {
-                  setSelectedEducationPathway(val);
-                  if (val === 'College') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.College["Diploma Programs"])[0]);
-                  if (val === 'Apprenticeship') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])[0]);
-                  if (val !== 'University') setIsPursuingPostgraduate(false);
-                }} options={Object.keys(EDUCATION_PATHWAYS_DATA)} />
+            <>
+              <CoachCard
+                characterId="nova"
+                name="Nova"
+                selSkill="Self-Awareness & Sense of Identity"
+                accentClass="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200"
+                message="Your path doesn't have to look like anyone else's! College diplomas, skilled trades apprenticeships, and university degrees can all lead to awesome careers. Exploring your options right now gives you real power over your future."
+                criticalQuestion={`Right now your path takes ${eduSummary.years} years and costs ${formatCurrency(eduSummary.grandTotal)}. How would living at home vs. in residence change how quickly you start debt-free?`}
+                reflectionHint="Try switching the 'Living Arrangement' dropdown! Notice how housing and food can easily double the cost of a program—sometimes staying closer to home saves tens of thousands of dollars."
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-indigo-100">
+                  <h2 className="text-2xl font-extrabold text-indigo-800 mb-4">🎓 Education Pathway</h2>
+                  <SelectInput label="Pathway" value={selectedEducationPathway} onChange={(val) => {
+                    setSelectedEducationPathway(val);
+                    if (val === 'College') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.College["Diploma Programs"])[0]);
+                    if (val === 'Apprenticeship') setSelectedEducationProgram(Object.keys(EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])[0]);
+                    if (val !== 'University') setIsPursuingPostgraduate(false);
+                  }} options={Object.keys(EDUCATION_PATHWAYS_DATA)} />
 
-                {selectedEducationPathway === "University" ? (
-                  <>
-                    <SelectInput label="Undergraduate Program" value={selectedUndergraduateProgram} onChange={setSelectedUndergraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Undergraduate Degrees"])} />
-                    <label className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-700 cursor-pointer">
-                      <input type="checkbox" checked={isPursuingPostgraduate} onChange={(e) => setIsPursuingPostgraduate(e.target.checked)} className="h-4 w-4 text-blue-600 rounded" />
-                      Pursue Postgraduate Degree?
-                    </label>
-                    {isPursuingPostgraduate && (
-                      <SelectInput label="Postgraduate Program" value={selectedPostgraduateProgram} onChange={setSelectedPostgraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Postgraduate Degrees"])} />
-                    )}
-                  </>
-                ) : (
-                  <SelectInput label="Program" value={selectedEducationProgram} onChange={setSelectedEducationProgram} options={Object.keys(selectedEducationPathway === 'College' ? EDUCATION_PATHWAYS_DATA.College["Diploma Programs"] : EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])} />
-                )}
+                  {selectedEducationPathway === "University" ? (
+                    <>
+                      <SelectInput label="Undergraduate Program" value={selectedUndergraduateProgram} onChange={setSelectedUndergraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Undergraduate Degrees"])} />
+                      <label className="flex items-center gap-2 mb-4 text-sm font-bold text-indigo-900 cursor-pointer bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                        <input type="checkbox" checked={isPursuingPostgraduate} onChange={(e) => setIsPursuingPostgraduate(e.target.checked)} className="h-4 w-4 text-indigo-600 rounded" />
+                        Pursue Postgraduate Degree? (Master's / PhD)
+                      </label>
+                      {isPursuingPostgraduate && (
+                        <SelectInput label="Postgraduate Program" value={selectedPostgraduateProgram} onChange={setSelectedPostgraduateProgram} options={Object.keys(EDUCATION_PATHWAYS_DATA.University["Postgraduate Degrees"])} />
+                      )}
+                    </>
+                  ) : (
+                    <SelectInput label="Program" value={selectedEducationProgram} onChange={setSelectedEducationProgram} options={Object.keys(selectedEducationPathway === 'College' ? EDUCATION_PATHWAYS_DATA.College["Diploma Programs"] : EDUCATION_PATHWAYS_DATA.Apprenticeship["Trades"])} />
+                  )}
 
-                <SelectInput label="Living Arrangement" value={selectedLivingArrangement} onChange={setSelectedLivingArrangement} options={["Living in Residence", "Living Off-Campus", "Living at Home"]} />
-                <SearchableSelectInput label="City for Living Cost" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                  <SelectInput label="Living Arrangement" value={selectedLivingArrangement} onChange={setSelectedLivingArrangement} options={["Living in Residence", "Living Off-Campus", "Living at Home"]} />
+                  <SearchableSelectInput label="City for Living Cost" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                </div>
+
+                <div className="bg-gradient-to-br from-indigo-50 to-violet-100 p-6 rounded-2xl border-2 border-indigo-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-indigo-900 mb-3">📊 Education Cost Snapshot</h3>
+                  <p><strong>Duration:</strong> {eduSummary.years} years</p>
+                  <p><strong>Tuition Total:</strong> {formatCurrency(eduSummary.tuition)}</p>
+                  <p><strong>Books & Incidental Fees:</strong> {formatCurrency(eduSummary.booksFees)}</p>
+                  <p><strong>Monthly Living ({cityChoice}):</strong> {formatCurrency(eduSummary.monthlyLiving)}</p>
+                  <p><strong>Total Living Expenses:</strong> {formatCurrency(eduSummary.totalLiving)}</p>
+                  <p className="text-2xl font-black text-indigo-900 pt-3 border-t-2 border-indigo-200">Total Cost: {formatCurrency(eduSummary.grandTotal)}</p>
+                </div>
               </div>
-
-              <div className="bg-blue-50 p-5 rounded-lg border border-blue-200 space-y-2 text-sm">
-                <h3 className="text-xl font-bold text-blue-900 mb-3">Education Cost Summary</h3>
-                <p><strong>Duration:</strong> {eduSummary.years} years</p>
-                <p><strong>Tuition Total:</strong> {formatCurrency(eduSummary.tuition)}</p>
-                <p><strong>Books & Incidental Fees:</strong> {formatCurrency(eduSummary.booksFees)}</p>
-                <p><strong>Monthly Living ({cityChoice}):</strong> {formatCurrency(eduSummary.monthlyLiving)}</p>
-                <p><strong>Total Living Expenses:</strong> {formatCurrency(eduSummary.totalLiving)}</p>
-                <p className="text-xl font-bold text-blue-900 pt-3 border-t">Total Cost: {formatCurrency(eduSummary.grandTotal)}</p>
-              </div>
-            </div>
+            </>
           )}
 
           {/* CAREER TAB */}
           {selectedTab === 'career' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-indigo-700 mb-4">Career & Income</h2>
-                <SelectInput label="Chosen Career (Feeds Monthly Budget)" value={careerChoice} onChange={setCareerChoice} options={careerOptions} />
-                <SearchableSelectInput label="City (Determines Tax Rate)" value={cityChoice} onChange={setCityChoice} options={allCities} />
-                <SelectInput label="Compare Career 1" value={comparisonCareer1} onChange={setComparisonCareer1} options={careerOptions} />
-                <SelectInput label="Compare Career 2" value={comparisonCareer2} onChange={setComparisonCareer2} options={careerOptions} />
+            <>
+              <CoachCard
+                characterId="nova"
+                name="Nova"
+                selSkill="Positive Motivation & Perseverance"
+                accentClass="bg-gradient-to-r from-violet-50 to-fuchsia-50 border-violet-200"
+                message="You are allowed to dream big AND be realistic with numbers! Taxes take a slice of every paycheck—knowing your *take-home* pay (not just the sticker salary) helps you plan with confidence instead of surprises."
+                criticalQuestion={`You chose ${careerChoice} in ${cityChoice} (${(appliedTaxRate * 100).toFixed(1)}% tax). Would you rather earn more in a high-cost city, or earn slightly less where rent is way cheaper?`}
+                reflectionHint="Compare Toronto or Vancouver with Charlottetown, Winnipeg, or Edmonton using the City dropdown—sometimes a smaller salary actually leaves more money in your pocket!"
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-violet-100">
+                  <h2 className="text-2xl font-extrabold text-violet-800 mb-4">💼 Career & Income</h2>
+                  <SelectInput label="Chosen Career (Syncs to Budget)" value={careerChoice} onChange={setCareerChoice} options={careerOptions} />
+                  <SearchableSelectInput label="City (Determines Tax Rate)" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                  <SelectInput label="Compare Career 1" value={comparisonCareer1} onChange={setComparisonCareer1} options={careerOptions} />
+                  <SelectInput label="Compare Career 2" value={comparisonCareer2} onChange={setComparisonCareer2} options={careerOptions} />
+                </div>
+                <div className="bg-gradient-to-br from-violet-50 to-fuchsia-100 p-6 rounded-2xl border-2 border-violet-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-violet-900 mb-2">{careerChoice}</h3>
+                  <p><strong>Annual Salary:</strong> {formatCurrency(careerObj.medianSalary)}</p>
+                  <p><strong>Monthly Gross:</strong> {formatCurrency(careerObj.medianSalary / 12)}</p>
+                  <p><strong>Est. Tax Rate ({cityChoice}):</strong> {(appliedTaxRate * 100).toFixed(1)}%</p>
+                  <p className="text-xl font-black text-violet-900 pt-3 border-t-2 border-violet-200">
+                    Net Monthly Income: {formatCurrency(monthlyIncomeAfterTax)}
+                  </p>
+                  <p className="pt-2 text-gray-700">{careerObj.description}</p>
+                </div>
               </div>
-              <div className="bg-indigo-50 p-5 rounded-lg border border-indigo-200 space-y-2 text-sm">
-                <h3 className="text-xl font-bold text-indigo-900 mb-2">{careerChoice}</h3>
-                <p><strong>Annual Salary:</strong> {formatCurrency(careerObj.medianSalary)}</p>
-                <p><strong>Monthly Gross:</strong> {formatCurrency(careerObj.medianSalary / 12)}</p>
-                <p><strong>Est. Tax Rate ({cityChoice}):</strong> {(appliedTaxRate * 100).toFixed(1)}%</p>
-                <p className="text-lg font-bold text-indigo-900 pt-2 border-t">Net Monthly Income (Synced to Budget): {formatCurrency(monthlyIncomeAfterTax)}</p>
-                <p className="pt-2 text-gray-600">{careerObj.description}</p>
-              </div>
-            </div>
+            </>
           )}
 
           {/* HOUSING TAB */}
           {selectedTab === 'housing' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-amber-700 mb-4">Housing Choice</h2>
-                <div className="flex gap-4 mb-4 font-semibold text-sm">
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'rent'} onChange={() => setHomeOwnershipType('rent')} /> Rent</label>
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'buy'} onChange={() => setHomeOwnershipType('buy')} /> Buy</label>
+            <>
+              <CoachCard
+                characterId="finn"
+                name="Finn"
+                selSkill="Stress Management & Coping"
+                accentClass="bg-gradient-to-r from-teal-50 to-emerald-50 border-teal-200"
+                message="Housing is usually the biggest bill you'll ever pay—so feeling a little shocked by the numbers is totally normal! Take a deep breath and test both options: renting isn't 'throwing money away' if it keeps your stress low and lets you save."
+                criticalQuestion={`Right now housing is ${formatCurrency(activeHousingCost)}/month (${Math.round((activeHousingCost / Math.max(1, monthlyIncomeAfterTax)) * 100)}% of your take-home pay). Experts suggest aiming near 30%—how close are you?`}
+                reflectionHint="If you're over 30%, try choosing fewer bedrooms, switching to Rent, or exploring a more affordable city. Notice how one-time closing costs also add up when buying!"
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-teal-100">
+                  <h2 className="text-2xl font-extrabold text-teal-800 mb-4">🏠 Housing Choice</h2>
+                  <div className="flex gap-4 mb-4 font-bold text-sm bg-teal-50 p-3 rounded-xl border border-teal-200">
+                    <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'rent'} onChange={() => setHomeOwnershipType('rent')} /> Rent</label>
+                    <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={homeOwnershipType === 'buy'} onChange={() => setHomeOwnershipType('buy')} /> Buy</label>
+                  </div>
+                  <SearchableSelectInput label="City" value={cityChoice} onChange={setCityChoice} options={allCities} />
+                  <SelectInput label="Bedrooms" value={selectedNumBedrooms} onChange={setSelectedNumBedrooms} options={['1', '2', '3+']} />
+                  {homeOwnershipType === 'buy' && (
+                    <>
+                      <SelectInput label="Home Type" value={housingType} onChange={setHousingType} options={["Condo", "Townhouse", "Detached House"]} />
+                      <NumberInput label="Down Payment (%)" value={downPaymentPercentage} onChange={setDownPaymentPercentage} min={5} max={100} step={5} />
+                      <NumberInput label="Interest Rate (%)" value={interestRate} onChange={setInterestRate} min={0.5} step={0.1} />
+                      <NumberInput label="Amortization (Years)" value={amortizationPeriod} onChange={setAmortizationPeriod} min={5} max={30} />
+                    </>
+                  )}
                 </div>
-                <SearchableSelectInput label="City" value={cityChoice} onChange={setCityChoice} options={allCities} />
-                <SelectInput label="Bedrooms" value={selectedNumBedrooms} onChange={setSelectedNumBedrooms} options={['1', '2', '3+']} />
-                {homeOwnershipType === 'buy' && (
-                  <>
-                    <SelectInput label="Home Type" value={housingType} onChange={setHousingType} options={["Condo", "Townhouse", "Detached House"]} />
-                    <NumberInput label="Down Payment (%)" value={downPaymentPercentage} onChange={setDownPaymentPercentage} min={5} max={100} step={5} />
-                    <NumberInput label="Interest Rate (%)" value={interestRate} onChange={setInterestRate} min={0.5} step={0.1} />
-                    <NumberInput label="Amortization (Years)" value={amortizationPeriod} onChange={setAmortizationPeriod} min={5} max={30} />
-                  </>
-                )}
+                <div className="bg-gradient-to-br from-teal-50 to-emerald-100 p-6 rounded-2xl border-2 border-teal-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-teal-900 mb-2">{homeOwnershipType === 'rent' ? 'Renting' : 'Ownership'} Summary ({cityChoice})</h3>
+                  {homeOwnershipType === 'rent' ? (
+                    <>
+                      <p><strong>Monthly Rent:</strong> {formatCurrency(estimatedRent)}</p>
+                      <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p><strong>Est. Property Value:</strong> {formatCurrency(propertyValue)}</p>
+                      <p><strong>Monthly Mortgage:</strong> {formatCurrency(monthlyMortgage)}</p>
+                      <p><strong>Property Tax + Insurance + Maint.:</strong> {formatCurrency(monthlyPropertyTax + monthlyHomeInsurance + monthlyMaintenance)}</p>
+                      <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
+                      <p className="text-rose-700 font-bold pt-2 border-t border-teal-200">One-Time Closing Costs: {formatCurrency(oneTimeClosingCosts)}</p>
+                    </>
+                  )}
+                  <p className="text-xl font-black text-teal-900 pt-3 border-t-2 border-teal-200">Monthly Housing: {formatCurrency(activeHousingCost)}</p>
+                </div>
               </div>
-              <div className="bg-amber-50 p-5 rounded-lg border border-amber-200 space-y-2 text-sm">
-                <h3 className="text-xl font-bold text-amber-900 mb-2">{homeOwnershipType === 'rent' ? 'Renting' : 'Ownership'} Summary ({cityChoice})</h3>
-                {homeOwnershipType === 'rent' ? (
-                  <>
-                    <p><strong>Monthly Rent:</strong> {formatCurrency(estimatedRent)}</p>
-                    <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
-                  </>
-                ) : (
-                  <>
-                    <p><strong>Est. Property Value:</strong> {formatCurrency(propertyValue)}</p>
-                    <p><strong>Monthly Mortgage:</strong> {formatCurrency(monthlyMortgage)}</p>
-                    <p><strong>Property Tax + Insurance + Maint.:</strong> {formatCurrency(monthlyPropertyTax + monthlyHomeInsurance + monthlyMaintenance)}</p>
-                    <p><strong>Utilities:</strong> {formatCurrency(currentCityData.utilities)}</p>
-                    <p className="text-red-700 font-semibold pt-2 border-t">One-Time Closing Costs: {formatCurrency(oneTimeClosingCosts)}</p>
-                  </>
-                )}
-                <p className="text-xl font-bold text-amber-900 pt-2 border-t">Monthly Housing (Synced to Budget): {formatCurrency(activeHousingCost)}</p>
-              </div>
-            </div>
+            </>
           )}
 
           {/* TRANSPORTATION TAB */}
           {selectedTab === 'transportation' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-emerald-700 mb-4">Transportation</h2>
-                <div className="flex gap-4 mb-4 font-semibold text-sm">
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'vehicle'} onChange={() => setTransportationMethod('vehicle')} /> Personal Vehicle</label>
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'public_transport'} onChange={() => setTransportationMethod('public_transport')} /> Public Transit</label>
+            <>
+              <CoachCard
+                characterId="pixel"
+                name="Pixel"
+                selSkill="Critical & Creative Thinking"
+                accentClass="bg-gradient-to-r from-purple-50 to-cyan-50 border-purple-200"
+                message="Cars are cool—but the sticker price is just Level 1! Insurance, gas, maintenance, and depreciation (losing value over time) are the sneaky boss battles most people forget about."
+                criticalQuestion={`Choosing ${transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'} costs ${formatCurrency(activeTransportationCost)}/month. What awesome goal could you fund if you saved the difference between a luxury car and transit?`}
+                reflectionHint="Switch between 'Personal Vehicle' and 'Public Transit' and multiply the monthly difference by 12 months—that's a huge chunk of a vacation, emergency fund, or investment!"
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-purple-100">
+                  <h2 className="text-2xl font-extrabold text-purple-800 mb-4">🚗 Transportation</h2>
+                  <div className="flex gap-4 mb-4 font-bold text-sm bg-purple-50 p-3 rounded-xl border border-purple-200">
+                    <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'vehicle'} onChange={() => setTransportationMethod('vehicle')} /> Personal Vehicle</label>
+                    <label className="flex items-center gap-2 cursor-pointer"><input type="radio" checked={transportationMethod === 'public_transport'} onChange={() => setTransportationMethod('public_transport')} /> Public Transit</label>
+                  </div>
+                  {transportationMethod === 'vehicle' && (
+                    <>
+                      <SelectInput label="Vehicle" value={vehicleType} onChange={setVehicleType} options={Object.keys(VEHICLE_DATA)} />
+                      <NumberInput label="Monthly Distance (km)" value={distanceDriven} onChange={setDistanceDriven} min={0} step={50} />
+                    </>
+                  )}
                 </div>
-                {transportationMethod === 'vehicle' && (
-                  <>
-                    <SelectInput label="Vehicle" value={vehicleType} onChange={setVehicleType} options={Object.keys(VEHICLE_DATA)} />
-                    <NumberInput label="Monthly Distance (km)" value={distanceDriven} onChange={setDistanceDriven} min={0} step={50} />
-                  </>
-                )}
+                <div className="bg-gradient-to-br from-purple-50 to-cyan-100 p-6 rounded-2xl border-2 border-purple-200 space-y-3 text-sm">
+                  {transportationMethod === 'vehicle' ? (
+                    <>
+                      <img src={vehicle.imageUrl} alt={vehicleType} className="w-full h-40 object-cover rounded-xl mb-3 shadow-sm" />
+                      <p><strong>Loan Payment (60 mo):</strong> {formatCurrency(monthlyVehicleLoan)}</p>
+                      <p><strong>Fuel / Charging:</strong> {formatCurrency(monthlyFuelCost)}</p>
+                      <p><strong>Maintenance + Insurance + Depr.:</strong> {formatCurrency(vehicle.maintenanceCost + vehicle.insuranceCost + vehicle.depreciation)}</p>
+                    </>
+                  ) : (
+                    <p><strong>Monthly Public Transit ({cityChoice}):</strong> {formatCurrency(currentCityData.transportation)}</p>
+                  )}
+                  <p className="text-xl font-black text-purple-900 pt-3 border-t-2 border-purple-200">Monthly Transport: {formatCurrency(activeTransportationCost)}</p>
+                </div>
               </div>
-              <div className="bg-emerald-50 p-5 rounded-lg border border-emerald-200 space-y-2 text-sm">
-                {transportationMethod === 'vehicle' ? (
-                  <>
-                    <img src={vehicle.imageUrl} alt={vehicleType} className="w-full h-40 object-cover rounded mb-3" />
-                    <p><strong>Loan Payment (60 mo):</strong> {formatCurrency(monthlyVehicleLoan)}</p>
-                    <p><strong>Fuel / Charging:</strong> {formatCurrency(monthlyFuelCost)}</p>
-                    <p><strong>Maintenance + Insurance + Depr.:</strong> {formatCurrency(vehicle.maintenanceCost + vehicle.insuranceCost + vehicle.depreciation)}</p>
-                  </>
-                ) : (
-                  <p><strong>Monthly Public Transit ({cityChoice}):</strong> {formatCurrency(currentCityData.transportation)}</p>
-                )}
-                <p className="text-xl font-bold text-emerald-900 pt-2 border-t">Monthly Transport (Synced to Budget): {formatCurrency(activeTransportationCost)}</p>
-              </div>
-            </div>
+            </>
           )}
 
-          {/* VACATION TAB (UPGRADED) */}
+          {/* VACATION TAB */}
           {selectedTab === 'vacation' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-purple-700 mb-4">Vacation Planner & Currency Exchange</h2>
-                <div className="mb-4 p-3 rounded-lg bg-purple-50 border border-purple-200">
-                  <p className="text-sm font-bold text-purple-900 mb-2">Do you intend to take this vacation this year?</p>
-                  <div className="flex gap-6 text-sm font-semibold">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" checked={intendToTakeVacation === true} onChange={() => setIntendToTakeVacation(true)} /> Yes (Include in Monthly Budget)
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" checked={intendToTakeVacation === false} onChange={() => setIntendToTakeVacation(false)} /> No (Just Planning)
-                    </label>
+            <>
+              <CoachCard
+                characterId="pixel"
+                name="Pixel"
+                selSkill="Critical & Creative Thinking"
+                accentClass="bg-gradient-to-r from-fuchsia-50 to-indigo-50 border-fuchsia-200"
+                message="Rest and adventure matter! Planning ahead—and understanding currency exchange rates—lets you enjoy your trip without coming home stressed about credit card bills."
+                criticalQuestion={`1 CAD gets you ${cadToDestRate.toFixed(4)} ${destCurrency} in ${selectedVacationRegion}. Does spending in a foreign currency make it harder to notice how fast money is going?`}
+                reflectionHint="Toggle 'Yes' to see how dividing your dream trip into 12 monthly savings bites makes big goals feel way more doable—or notice if it pushes your budget into a deficit!"
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-fuchsia-100">
+                  <h2 className="text-2xl font-extrabold text-fuchsia-800 mb-4">✈️ Vacation & Exchange Rates</h2>
+                  <div className="mb-4 p-3.5 rounded-xl bg-fuchsia-50 border-2 border-fuchsia-200">
+                    <p className="text-sm font-bold text-fuchsia-900 mb-2">Do you intend to take this vacation this year?</p>
+                    <div className="flex flex-wrap gap-5 text-sm font-bold">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" checked={intendToTakeVacation === true} onChange={() => setIntendToTakeVacation(true)} /> Yes (Add to Budget)
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" checked={intendToTakeVacation === false} onChange={() => setIntendToTakeVacation(false)} /> No (Just Exploring)
+                      </label>
+                    </div>
+                  </div>
+                  <SelectInput label="Destination Region" value={selectedVacationRegion} onChange={setSelectedVacationRegion} options={Object.keys(VACATION_COSTS_BY_REGION)} />
+                  <NumberInput label="Duration (Days)" value={durationDays} onChange={setDurationDays} min={1} />
+                  <NumberInput label="Number of Travelers" value={numPeople} onChange={setNumPeople} min={1} />
+                  <NumberInput label={`Discretionary Spending (${destCurrency})`} value={vacationDiscretionaryForeign} onChange={setVacationDiscretionaryForeign} min={0} step={50} />
+                </div>
+
+                <div className="bg-gradient-to-br from-fuchsia-50 to-indigo-100 p-6 rounded-2xl border-2 border-fuchsia-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-fuchsia-900 mb-2">🌍 Cost & Exchange Rate Breakdown</h3>
+                  <p><strong>Home Residence Currency:</strong> {homeCurrency}</p>
+                  <p><strong>Destination Currency:</strong> {destCurrency} (1 CAD = {cadToDestRate.toFixed(4)} {destCurrency})</p>
+                  <p><strong>Base Trip Cost:</strong> {formatCurrency(vacBaseCad, 'CAD')}</p>
+                  <p><strong>Discretionary Currency Purchase ({formatCurrency(vacationDiscretionaryForeign, destCurrency)}):</strong> {formatCurrency(discretionaryCad, 'CAD')}</p>
+                  <p className="text-xl font-black text-fuchsia-900 pt-3 border-t-2 border-fuchsia-200">Total Annual Trip: {formatCurrency(totalVacationCad, 'CAD')}</p>
+                  <p className={`font-extrabold ${intendToTakeVacation ? 'text-emerald-700' : 'text-gray-500'}`}>
+                    Monthly Vacation Savings in Budget: {formatCurrency(monthlyVacationSavingsCad, 'CAD')}/mo
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* INVESTMENT & SAVINGS TAB */}
+          {selectedTab === 'investment' && (
+            <>
+              <CoachCard
+                characterId="zuri"
+                name="Zuri"
+                selSkill="Positive Motivation & Perseverance"
+                accentClass="bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200"
+                message="Time is the biggest superpower you have at 13! When you invest regularly and stay patient, compound growth turns even small monthly amounts into something huge."
+                criticalQuestion={`Contributing ${formatCurrency(monthlyContribution)}/month grows to ${formatCurrency(invFutureValue)} in ${investmentPeriod} years. How does staying consistent—even when friends spend everything right away—protect your future freedom?`}
+                reflectionHint="Try increasing the 'Investment Horizon (Years)' slider by just 5 or 10 years—watch how the final amount jumps dramatically thanks to compounding!"
+              />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-slate-50/80 p-5 rounded-2xl border border-orange-100">
+                  <h2 className="text-2xl font-extrabold text-orange-700 mb-4">📈 Investment & Savings Planner</h2>
+                  <SelectInput label="Investment Type" value={investmentType} onChange={setInvestmentType} options={Object.keys(INVESTMENT_TYPES)} />
+                  <NumberInput label="Initial Investment" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
+                  <NumberInput label="Monthly Contribution (Syncs to Budget & Savings)" value={monthlyContribution} onChange={setMonthlyContribution} min={0} step={25} currency />
+                  <NumberInput label="Investment Horizon (Years)" value={investmentPeriod} onChange={setInvestmentPeriod} min={1} max={40} />
+                  <hr className="my-4 border-orange-200" />
+                  <NumberInput label="Short-Term Savings Goal" value={goalAmount} onChange={setGoalAmount} min={0} step={100} currency />
+                  <NumberInput label="Current Savings" value={currentSavings} onChange={setCurrentSavings} min={0} step={100} currency />
+                </div>
+                <div className="bg-gradient-to-br from-orange-50 to-amber-100 p-6 rounded-2xl border-2 border-orange-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-orange-900">🚀 Projected Growth</h3>
+                  <p><strong>Expected Annual Return:</strong> {(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%</p>
+                  <p className="text-3xl font-black text-orange-900 py-2">{investmentPeriod}-Year Value: {formatCurrency(invFutureValue)}</p>
+                  <div className="pt-3 border-t-2 border-orange-200 space-y-1.5">
+                    <p><strong>Monthly Contribution (Sent to Budget):</strong> {formatCurrency(monthlyContribution)}/mo</p>
+                    <p><strong>Months to Reach {formatCurrency(goalAmount)} Goal:</strong> {monthsToGoal === Infinity ? 'N/A (increase contribution)' : `${monthsToGoal} months`}</p>
                   </div>
                 </div>
-                <SelectInput label="Destination Region" value={selectedVacationRegion} onChange={setSelectedVacationRegion} options={Object.keys(VACATION_COSTS_BY_REGION)} />
-                <NumberInput label="Duration (Days)" value={durationDays} onChange={setDurationDays} min={1} />
-                <NumberInput label="Number of Travelers" value={numPeople} onChange={setNumPeople} min={1} />
-                <NumberInput label={`Discretionary Spending (${destCurrency})`} value={vacationDiscretionaryForeign} onChange={setVacationDiscretionaryForeign} min={0} step={50} />
               </div>
-
-              <div className="bg-purple-50 p-5 rounded-lg border border-purple-200 space-y-2 text-sm">
-                <h3 className="text-xl font-bold text-purple-900 mb-2">Cost & Exchange Rate Breakdown</h3>
-                <p><strong>Home Residence Currency:</strong> {homeCurrency}</p>
-                <p><strong>Destination Currency:</strong> {destCurrency} (1 CAD = {cadToDestRate.toFixed(4)} {destCurrency})</p>
-                <p><strong>Base Trip Cost (Flights/Hotel/Food/Activities):</strong> {formatCurrency(vacBaseCad, 'CAD')}</p>
-                <p><strong>Discretionary Currency Purchase ({formatCurrency(vacationDiscretionaryForeign, destCurrency)}):</strong> {formatCurrency(discretionaryCad, 'CAD')}</p>
-                <p className="text-lg font-bold text-purple-900 pt-2 border-t">Total Annual Trip Cost: {formatCurrency(totalVacationCad, 'CAD')}</p>
-                <p className={`font-bold ${intendToTakeVacation ? 'text-emerald-700' : 'text-gray-500'}`}>
-                  Monthly Vacation Savings in Budget: {formatCurrency(monthlyVacationSavingsCad, 'CAD')}/mo
-                </p>
-              </div>
-            </div>
+            </>
           )}
 
-          {/* INVESTMENT & SAVINGS TAB (CONNECTED) */}
-          {selectedTab === 'investment' && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-2xl font-bold text-orange-700 mb-4">Investment & Savings Planner</h2>
-                <SelectInput label="Investment Type" value={investmentType} onChange={setInvestmentType} options={Object.keys(INVESTMENT_TYPES)} />
-                <NumberInput label="Initial Investment" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
-                <NumberInput label="Monthly Contribution (Synced to Budget & Savings)" value={monthlyContribution} onChange={setMonthlyContribution} min={0} step={25} currency />
-                <NumberInput label="Investment Horizon (Years)" value={investmentPeriod} onChange={setInvestmentPeriod} min={1} max={40} />
-                <hr className="my-4" />
-                <NumberInput label="Short-Term Savings Goal" value={goalAmount} onChange={setGoalAmount} min={0} step={100} currency />
-                <NumberInput label="Current Savings" value={currentSavings} onChange={setCurrentSavings} min={0} step={100} currency />
-              </div>
-              <div className="bg-orange-50 p-5 rounded-lg border border-orange-200 space-y-3 text-sm">
-                <h3 className="text-xl font-bold text-orange-900">Projected Growth</h3>
-                <p><strong>Expected Annual Return:</strong> {(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%</p>
-                <p className="text-2xl font-bold text-orange-900">{investmentPeriod}-Year Value: {formatCurrency(invFutureValue)}</p>
-                <div className="pt-3 border-t">
-                  <p><strong>Monthly Contribution (Sent to Budget):</strong> {formatCurrency(monthlyContribution)}/mo</p>
-                  <p><strong>Months to Reach {formatCurrency(goalAmount)} Goal:</strong> {monthsToGoal === Infinity ? 'N/A (increase contribution)' : `${monthsToGoal} months`}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* MONTHLY BUDGET TAB (AUTO-LINKED) */}
+          {/* MONTHLY BUDGET TAB */}
           {selectedTab === 'budget' && (
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-teal-800">Monthly Budget Planner — {cityChoice}</h2>
-              <div className="grid sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-lg bg-teal-50 border border-teal-200">
-                  <div className="text-xs uppercase font-bold text-teal-700">Net Monthly Income</div>
-                  <div className="text-2xl font-bold">{formatCurrency(monthlyIncomeAfterTax)}</div>
+            <>
+              <CoachCard
+                characterId="finn"
+                name="Finn"
+                selSkill="Identification & Management of Emotions"
+                accentClass={monthlyBudgetBalance >= 0
+                  ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200'
+                  : 'bg-gradient-to-r from-rose-50 to-orange-50 border-rose-200'}
+                message={monthlyBudgetBalance >= 0
+                  ? `Awesome work! You have a monthly surplus of ${formatCurrency(monthlyBudgetBalance)}. Notice how calm and confident it feels when your plan leaves breathing room for surprises.`
+                  : `Whoa—your plan has a monthly deficit of ${formatCurrency(Math.abs(monthlyBudgetBalance))}. No panic and no shame! A simulator is the safest place to spot this and adjust your choices.`}
+                criticalQuestion={monthlyBudgetBalance >= 0
+                  ? "What's the smartest thing to do with your leftover surplus: boost your investments, save for an emergency, or add a small fun reward?"
+                  : "Which single change across Housing, Transport, Vacation, or Investing feels fairest to bring your budget back to zero or positive?"}
+                reflectionHint="Real financial pros revisit their budget whenever life changes. Everything you tweak in the other tabs updates this table automatically!"
+              />
+              <div className="space-y-6">
+                <h2 className="text-2xl font-extrabold text-indigo-900">💰 Monthly Budget Planner — {cityChoice}</h2>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-cyan-50 border-2 border-indigo-200">
+                    <div className="text-xs uppercase font-extrabold text-indigo-700">Net Monthly Income</div>
+                    <div className="text-2xl font-black text-indigo-950 mt-1">{formatCurrency(monthlyIncomeAfterTax)}</div>
+                  </div>
+                  <div className="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200">
+                    <div className="text-xs uppercase font-extrabold text-slate-600">Total Monthly Expenses</div>
+                    <div className="text-2xl font-black text-slate-900 mt-1">{formatCurrency(totalMonthlyExpenses)}</div>
+                  </div>
+                  <div className={`p-5 rounded-2xl border-2 ${monthlyBudgetBalance >= 0 ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}>
+                    <div className="text-xs uppercase font-extrabold">{monthlyBudgetBalance >= 0 ? 'Monthly Surplus 🎉' : 'Monthly Deficit ⚠️'}</div>
+                    <div className="text-2xl font-black mt-1">{formatCurrency(monthlyBudgetBalance)}</div>
+                  </div>
                 </div>
-                <div className="p-4 rounded-lg bg-gray-50 border">
-                  <div className="text-xs uppercase font-bold text-gray-600">Total Monthly Expenses</div>
-                  <div className="text-2xl font-bold">{formatCurrency(totalMonthlyExpenses)}</div>
-                </div>
-                <div className={`p-4 rounded-lg border ${monthlyBudgetBalance >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
-                  <div className="text-xs uppercase font-bold">{monthlyBudgetBalance >= 0 ? 'Monthly Surplus' : 'Monthly Deficit'}</div>
-                  <div className="text-2xl font-bold">{formatCurrency(monthlyBudgetBalance)}</div>
-                </div>
+                <table className="w-full text-sm border-2 border-indigo-100 rounded-2xl overflow-hidden shadow-sm">
+                  <tbody className="divide-y divide-indigo-100 bg-white">
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🏠 Housing ({homeOwnershipType === 'rent' ? 'Rent' : 'Own'} + Utilities in {cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeHousingCost)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🚗 Transportation ({transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeTransportationCost)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🛒 Groceries ({cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(foodExpense)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🎮 Entertainment & Miscellaneous</td><td className="p-3.5 text-right font-bold">{formatCurrency(entertainmentExpense + otherExpense)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">📈 Investments & Savings (from Investment Planner)</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyContribution)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">✈️ Vacation Savings ({intendToTakeVacation ? selectedVacationRegion : 'Not Selected'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyVacationSavingsCad)}</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <table className="w-full text-sm border rounded-lg overflow-hidden">
-                <tbody className="divide-y">
-                  <tr><td className="p-3 font-medium">Housing ({homeOwnershipType === 'rent' ? 'Rent' : 'Own'} + Utilities in {cityChoice})</td><td className="p-3 text-right">{formatCurrency(activeHousingCost)}</td></tr>
-                  <tr><td className="p-3 font-medium">Transportation ({transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'})</td><td className="p-3 text-right">{formatCurrency(activeTransportationCost)}</td></tr>
-                  <tr><td className="p-3 font-medium">Groceries ({cityChoice})</td><td className="p-3 text-right">{formatCurrency(foodExpense)}</td></tr>
-                  <tr><td className="p-3 font-medium">Entertainment & Miscellaneous</td><td className="p-3 text-right">{formatCurrency(entertainmentExpense + otherExpense)}</td></tr>
-                  <tr><td className="p-3 font-medium">Investments & Savings (from Investment Planner)</td><td className="p-3 text-right">{formatCurrency(monthlyContribution)}</td></tr>
-                  <tr><td className="p-3 font-medium">Vacation Savings ({intendToTakeVacation ? selectedVacationRegion : 'Not Selected'})</td><td className="p-3 text-right">{formatCurrency(monthlyVacationSavingsCad)}</td></tr>
-                </tbody>
-              </table>
-            </div>
+            </>
           )}
         </div>
       </div>
