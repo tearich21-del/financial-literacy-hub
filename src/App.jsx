@@ -1343,4 +1343,230 @@ export default function App() {
                 <div className="bg-slate-50/80 p-5 rounded-2xl border border-fuchsia-100">
                   <h2 className="text-2xl font-extrabold text-fuchsia-800 mb-4">✈️ Vacation & Exchange Rates</h2>
                   <div className="mb-4 p-3.5 rounded-xl bg-fuchsia-50 border-2 border-fuchsia-200">
-                    <p className="
+                    <p className="text-sm font-bold text-fuchsia-900 mb-2">Do you intend to take this vacation this year?</p>
+                    <div className="flex flex-wrap gap-5 text-sm font-bold">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" checked={intendToTakeVacation === true} onChange={() => setIntendToTakeVacation(true)} /> Yes (Add to Budget)
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" checked={intendToTakeVacation === false} onChange={() => setIntendToTakeVacation(false)} /> No (Just Exploring)
+                      </label>
+                    </div>
+                  </div>
+                  <SelectInput label="Destination Region" value={selectedVacationRegion} onChange={setSelectedVacationRegion} options={Object.keys(VACATION_COSTS_BY_REGION)} />
+                  <NumberInput label="Duration (Days)" value={durationDays} onChange={setDurationDays} min={1} />
+                  <NumberInput label="Number of Travelers" value={numPeople} onChange={setNumPeople} min={1} />
+                  <NumberInput label={`Discretionary Spending (${destCurrency})`} value={vacationDiscretionaryForeign} onChange={setVacationDiscretionaryForeign} min={0} step={50} />
+                </div>
+
+                <div className="bg-gradient-to-br from-fuchsia-50 to-indigo-100 p-6 rounded-2xl border-2 border-fuchsia-200 space-y-3 text-sm">
+                  <h3 className="text-xl font-black text-fuchsia-900 mb-2">🌍 Cost & Exchange Rate Breakdown</h3>
+                  <p><strong>Home Residence Currency:</strong> {homeCurrency}</p>
+                  <p><strong>Destination Currency:</strong> {destCurrency} (1 CAD = {cadToDestRate.toFixed(4)} {destCurrency})</p>
+                  <p><strong>Base Trip Cost:</strong> {formatCurrency(vacBaseCad, 'CAD')}</p>
+                  <p><strong>Discretionary Currency Purchase ({formatCurrency(vacationDiscretionaryForeign, destCurrency)}):</strong> {formatCurrency(discretionaryCad, 'CAD')}</p>
+                  <p className="text-xl font-black text-fuchsia-900 pt-3 border-t-2 border-fuchsia-200">Total Annual Trip: {formatCurrency(totalVacationCad, 'CAD')}</p>
+                  <p className={`font-extrabold ${intendToTakeVacation ? 'text-emerald-700' : 'text-gray-500'}`}>
+                    Monthly Vacation Savings in Budget: {formatCurrency(monthlyVacationSavingsCad, 'CAD')}/mo
+                  </p>
+                </div>
+              </div>
+              <BarComparisonChart
+                title="📊 Vacation Region Cost Comparison (Base Trip)"
+                subtitle={`Estimated base cost for ${numPeople} traveler(s) for ${durationDays} day(s) in CAD.`}
+                items={["Ontario", "United States", "Caribbean Countries", "Europe", "Asia"].map((reg) => {
+                  const r = VACATION_COSTS_BY_REGION[reg];
+                  const base = (r.transportation + r.accommodation + r.foodDining + r.activitiesEntertainment + r.travelNecessities) * numPeople * numWeeks;
+                  return {
+                    label: reg === selectedVacationRegion ? `⭐ ${reg} (Selected)` : reg,
+                    value: base,
+                    color: reg === selectedVacationRegion ? "bg-fuchsia-600" : "bg-indigo-300"
+                  };
+                })}
+              />
+            </>
+          )}
+
+          {/* INVESTMENT, REGISTERED ACCOUNTS & GROWTH GRAPH TAB */}
+          {selectedTab === 'investment' && (
+            <>
+              <CoachCard
+                characterId="zuri"
+                name="Zuri"
+                selSkill="Positive Motivation & Perseverance"
+                accentClass="bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200"
+                message={`Your active profile is ${activeProfile.emoji} ${activeProfile.title}. Pick a Canadian registered account (like a TFSA, FHSA, RRSP, or RESP) and test how changing your contribution schedule transforms your graph over time!`}
+                criticalQuestion={`Putting away ${formatCurrency(contributionAmount)} ${scheduleInfo.label} grows to ${formatCurrency(invFutureValue)} in ${investmentPeriod} years. How much of that total is free "growth" you earned just by staying patient?`}
+                reflectionHint="Switch between Weekly, Bi-Weekly, Monthly, and Yearly schedules—or slide the Years horizon up—to watch the orange growth area expand way past the indigo contributions!"
+              />
+
+              {/* Registered Account Selector Cards */}
+              <div className="mb-6">
+                <h3 className="text-sm font-extrabold uppercase tracking-wide text-orange-900 mb-2">🇨🇦 Choose a Registered Account (Educational Wrapper)</h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  {Object.entries(REGISTERED_ACCOUNTS).map(([code, acct]) => {
+                    const active = selectedRegisteredAccount === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setSelectedRegisteredAccount(code)}
+                        className={`text-left p-3 rounded-2xl border-2 transition ${
+                          active
+                            ? 'bg-gradient-to-br from-orange-50 to-amber-100 border-orange-500 shadow-md ring-2 ring-orange-300'
+                            : 'bg-slate-50 border-slate-200 hover:border-orange-300'
+                        }`}
+                      >
+                        <div className="font-black text-sm text-gray-900">{acct.emoji} {code}</div>
+                        <div className="text-[11px] font-semibold text-gray-600 leading-tight mt-0.5">{acct.bestFor}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong className="text-amber-950">{activeAccount.emoji} {activeAccount.fullName} ({selectedRegisteredAccount}):</strong>{' '}
+                    <span className="text-gray-800">{activeAccount.taxRule}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTab(activeAccount.tabLink)}
+                    className="font-bold text-indigo-700 underline hover:text-indigo-900 shrink-0"
+                  >
+                    {activeAccount.tabLabel} →
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-5 gap-6">
+                <div className="lg:col-span-2 bg-slate-50/80 p-5 rounded-2xl border border-orange-100">
+                  <h2 className="text-xl font-extrabold text-orange-700 mb-3">📈 Investment Calculator</h2>
+                  <div className="mb-3 p-2.5 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-900 flex items-center justify-between gap-2">
+                    <span>Profile: {activeProfile.emoji} {activeProfile.title}</span>
+                    <button type="button" onClick={() => setSelectedTab('profile')} className="underline hover:text-orange-700">
+                      Change Quiz
+                    </button>
+                  </div>
+                  <SelectInput label="Investment Type" value={investmentType} onChange={setInvestmentType} options={Object.keys(INVESTMENT_TYPES)} />
+                  <NumberInput label="Starting Amount (Initial)" value={initialInvestment} onChange={setInitialInvestment} min={0} step={100} currency />
+                  <SelectInput label="Contribution Schedule" value={contributionSchedule} onChange={setContributionSchedule} options={Object.keys(CONTRIBUTION_SCHEDULES)} />
+                  <NumberInput label={`Contribution (${scheduleInfo.label})`} value={contributionAmount} onChange={setContributionAmount} min={0} step={25} currency />
+                  <div className="mb-4">
+                    <label className="block text-gray-800 text-sm font-bold mb-1">
+                      Time Horizon: <span className="text-orange-700">{investmentPeriod} years</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={1}
+                      max={40}
+                      value={investmentPeriod}
+                      onChange={(e) => setInvestmentPeriod(Number(e.target.value))}
+                      className="w-full accent-orange-500 cursor-pointer"
+                    />
+                  </div>
+                  <hr className="my-4 border-orange-200" />
+                  <NumberInput label="Short-Term Savings Goal" value={goalAmount} onChange={setGoalAmount} min={0} step={100} currency />
+                  <NumberInput label="Current Savings" value={currentSavings} onChange={setCurrentSavings} min={0} step={100} currency />
+                </div>
+
+                <div className="lg:col-span-3 space-y-4">
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <div className="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                      <div className="text-[11px] uppercase font-extrabold text-indigo-700">Total Put In</div>
+                      <div className="text-xl font-black text-indigo-950 mt-0.5">{formatCurrency(investmentSeries[investmentSeries.length - 1].contributed)}</div>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                      <div className="text-[11px] uppercase font-extrabold text-emerald-700">Growth Earned</div>
+                      <div className="text-xl font-black text-emerald-950 mt-0.5">
+                        {formatCurrency(invFutureValue - investmentSeries[investmentSeries.length - 1].contributed)}
+                      </div>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-orange-100 border-2 border-orange-300">
+                      <div className="text-[11px] uppercase font-extrabold text-orange-800">{investmentPeriod}-Year Value</div>
+                      <div className="text-xl font-black text-orange-950 mt-0.5">{formatCurrency(invFutureValue)}</div>
+                    </div>
+                  </div>
+
+                  <InvestmentGrowthChart series={investmentSeries} />
+
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap justify-between gap-2 font-semibold text-gray-700">
+                    <span>Avg. Historical Return: <strong>{(INVESTMENT_TYPES[investmentType].averageReturn * 100).toFixed(1)}%/yr</strong></span>
+                    <span>Budget Equivalent: <strong>{formatCurrency(monthlyContribution)}/mo</strong></span>
+                    <span>Time to {formatCurrency(goalAmount)} Goal: <strong>{monthsToGoal === Infinity ? 'N/A' : `${monthsToGoal} mo`}</strong></span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* MONTHLY BUDGET TAB */}
+          {selectedTab === 'budget' && (
+            <>
+              <CoachCard
+                characterId="finn"
+                name="Finn"
+                selSkill="Identification & Management of Emotions"
+                accentClass={monthlyBudgetBalance >= 0
+                  ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200'
+                  : 'bg-gradient-to-r from-rose-50 to-orange-50 border-rose-200'}
+                message={monthlyBudgetBalance >= 0
+                  ? `Awesome work! You have a monthly surplus of ${formatCurrency(monthlyBudgetBalance)}. Notice how calm and confident it feels when your plan leaves breathing room for surprises.`
+                  : `Whoa—your plan has a monthly deficit of ${formatCurrency(Math.abs(monthlyBudgetBalance))}. No panic and no shame! A simulator is the safest place to spot this and adjust your choices.`}
+                criticalQuestion={monthlyBudgetBalance >= 0
+                  ? "What's the smartest thing to do with your leftover surplus: boost your TFSA/FHSA, save for an emergency, or add a small fun reward?"
+                  : "Which single change across Housing, Transport, Vacation, or Investing feels fairest to bring your budget back to zero or positive?"}
+                reflectionHint="Check the bar chart below to spot your biggest monthly expense at a glance!"
+              />
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-2xl font-extrabold text-indigo-900">💰 Monthly Budget Planner — {cityChoice}</h2>
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    {activeProfile.emoji} {activeProfile.title} • {activeAccount.emoji} {selectedRegisteredAccount}
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-cyan-50 border-2 border-indigo-200">
+                    <div className="text-xs uppercase font-extrabold text-indigo-700">Net Monthly Income</div>
+                    <div className="text-2xl font-black text-indigo-950 mt-1">{formatCurrency(monthlyIncomeAfterTax)}</div>
+                  </div>
+                  <div className="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200">
+                    <div className="text-xs uppercase font-extrabold text-slate-600">Total Monthly Expenses</div>
+                    <div className="text-2xl font-black text-slate-900 mt-1">{formatCurrency(totalMonthlyExpenses)}</div>
+                  </div>
+                  <div className={`p-5 rounded-2xl border-2 ${monthlyBudgetBalance >= 0 ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}`}>
+                    <div className="text-xs uppercase font-extrabold">{monthlyBudgetBalance >= 0 ? 'Monthly Surplus 🎉' : 'Monthly Deficit ⚠️'}</div>
+                    <div className="text-2xl font-black mt-1">{formatCurrency(monthlyBudgetBalance)}</div>
+                  </div>
+                </div>
+
+                <BarComparisonChart
+                  title="📊 Where Does Your Monthly Money Go?"
+                  subtitle="Every category updates automatically from your other tabs."
+                  items={[
+                    { label: `🏠 Housing (${homeOwnershipType === 'rent' ? 'Rent' : 'Own'})`, value: activeHousingCost, color: "bg-teal-500" },
+                    { label: "🚗 Transportation", value: activeTransportationCost, color: "bg-purple-500" },
+                    { label: "🛒 Groceries", value: foodExpense, color: "bg-cyan-500" },
+                    { label: "🎮 Fun & Miscellaneous", value: entertainmentExpense + otherExpense, color: "bg-pink-500" },
+                    { label: `📈 Investing (${selectedRegisteredAccount})`, value: monthlyContribution, color: "bg-orange-500" },
+                    { label: "✈️ Vacation Savings", value: monthlyVacationSavingsCad, color: "bg-fuchsia-500" }
+                  ]}
+                />
+
+                <table className="w-full text-sm border-2 border-indigo-100 rounded-2xl overflow-hidden shadow-sm">
+                  <tbody className="divide-y divide-indigo-100 bg-white">
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🏠 Housing ({homeOwnershipType === 'rent' ? 'Rent' : 'Own'} + Utilities in {cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeHousingCost)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🚗 Transportation ({transportationMethod === 'vehicle' ? vehicleType : 'Public Transit'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(activeTransportationCost)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🛒 Groceries ({cityChoice})</td><td className="p-3.5 text-right font-bold">{formatCurrency(foodExpense)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">🎮 Entertainment & Miscellaneous</td><td className="p-3.5 text-right font-bold">{formatCurrency(entertainmentExpense + otherExpense)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">📈 Investing — {selectedRegisteredAccount} ({contributionSchedule})</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyContribution)}</td></tr>
+                    <tr className="hover:bg-indigo-50/40"><td className="p-3.5 font-semibold">✈️ Vacation Savings ({intendToTakeVacation ? selectedVacationRegion : 'Not Selected'})</td><td className="p-3.5 text-right font-bold">{formatCurrency(monthlyVacationSavingsCad)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
