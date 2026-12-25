@@ -965,7 +965,7 @@ export default function App() {
         <header className="flex flex-wrap items-center justify-between gap-4 mb-6 text-white print:hidden">
           <div className="flex items-center gap-4">
             <img
-              src="/wealthquest-logo.png"
+              src="/wealthquest-logo.gif"
               alt="WealthQuest Compass Coin logo"
               className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg shrink-0"
             />
